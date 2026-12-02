@@ -1,0 +1,2132 @@
+SUCCESS: The process with PID 9356 (child process of PID 20444) has been terminated.
+SUCCESS: The process with PID 14100 (child process of PID 20444) has been terminated.
+SUCCESS: The process with PID 20444 (child process of PID 20400) has been terminated.
+PS C:\Users\18123>
+PS C:\Users\18123> Start-Sleep -Seconds 2
+PS C:\Users\18123>
+PS C:\Users\18123> # Start updated application
+PS C:\Users\18123> $started = Start-Process `
+>>     -FilePath $py `
+>>     -ArgumentList @("-m", "evf.main", "--no-window") `
+>>     -WorkingDirectory $root `
+>>     -PassThru
+PS C:\Users\18123>
+PS C:\Users\18123> Write-Host "`nPushNav restarted. PID: $($started.Id)"
+
+PushNav restarted. PID: 11092
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123> $wf = Invoke-RestMethod "http://127.0.0.1:8765/api/imu/alignment-workflow"
+PS C:\Users\18123>
+PS C:\Users\18123> $wf | Select-Object `
+>>     camera_capture_active,
+>>     camera_pair_count,
+>>     stationary_camera_pair_count,
+>>     trusted_camera_pair_count,
+>>     camera_pair_capture_mode,
+>>     last_camera_pair_rejection,
+>>     last_stationary_rejection,
+>>     camera_fit_error,
+>>     ready_to_finalize,
+>>     imu_diagnostics |
+>>     ConvertTo-Json -Depth 8
+{
+    "camera_capture_active":  true,
+    "camera_pair_count":  1,
+    "stationary_camera_pair_count":  1,
+    "trusted_camera_pair_count":  0,
+    "camera_pair_capture_mode":  "stationary_capture",
+    "last_camera_pair_rejection":  "pointing separation 0.51 deg is below the 5.00 deg minimum",
+    "last_stationary_rejection":  null,
+    "camera_fit_error":  null,
+    "ready_to_finalize":  false,
+    "imu_diagnostics":  {
+                            "service_present":  true,
+                            "port":  "COM3",
+                            "stream_present":  true,
+                            "stream_running":  true,
+                            "stream_error":  null,
+                            "raw_sample_count":  10000,
+                            "latest_raw_sample_age_s":  0.0016718000115361065,
+                            "reader_thread_alive":  true,
+                            "estimator_present":  true,
+                            "estimator_thread_alive":  true,
+                            "latest_snapshot_available":  true,
+                            "latest_snapshot_age_s":  0.021377500001108274,
+                            "orientation_initialized":  true,
+                            "sensor_mapping_verified":  true,
+                            "raw_host_timestamp_unique_count":  500,
+                            "raw_device_gap_max_ms":  10.008,
+                            "raw_host_gap_max_ms":  90.10660002240911,
+                            "raw_device_gap_p95_ms":  10.008,
+                            "raw_host_gap_p95_ms":  30.025300016859546,
+                            "stream_state":  "receiving"
+                        }
+}
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123> $wf = Invoke-RestMethod "http://127.0.0.1:8765/api/imu/alignment-workflow"
+PS C:\Users\18123> $wf | Select-Object camera_pair_count,stationary_camera_pair_count,camera_fit,ready_to_finalize
+
+camera_pair_count stationary_camera_pair_count camera_fit ready_to_finalize
+----------------- ---------------------------- ---------- -----------------
+                2                            2                        False
+
+
+PS C:\Users\18123> $wf | Select-Object camera_pair_count,stationary_camera_pair_count,camera_fit,ready_to_finalize
+
+camera_pair_count stationary_camera_pair_count camera_fit ready_to_finalize
+----------------- ---------------------------- ---------- -----------------
+                2                            2                        False
+
+
+PS C:\Users\18123> $wf = Invoke-RestMethod "http://127.0.0.1:8765/api/imu/alignment-workflow"
+PS C:\Users\18123> $wf | Select-Object camera_pair_count,stationary_camera_pair_count,camera_fit,ready_to_finalize
+
+camera_pair_count stationary_camera_pair_count camera_fit ready_to_finalize
+----------------- ---------------------------- ---------- -----------------
+                3                            3                        False
+
+
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123> $wf = Invoke-RestMethod "http://127.0.0.1:8765/api/imu/alignment-workflow"
+PS C:\Users\18123>
+PS C:\Users\18123> $wf | Select-Object camera_pair_count,
+>>     stationary_camera_pair_count,
+>>     trusted_camera_pair_count,
+>>     camera_fit,
+>>     ready_to_finalize |
+>>     ConvertTo-Json -Depth 8
+{
+    "camera_pair_count":  3,
+    "stationary_camera_pair_count":  3,
+    "trusted_camera_pair_count":  0,
+    "camera_fit":  {
+                       "matrix":  [
+                                      [
+                                          -0.07992114802761349,
+                                          -0.9864169410460332,
+                                          0.1435068936160653
+                                      ],
+                                      [
+                                          0.28380537788315835,
+                                          -0.16052666641252494,
+                                          -0.9453495104219806
+                                      ],
+                                      [
+                                          0.9555454555292205,
+                                          -0.03482538998872108,
+                                          0.29277990817265365
+                                      ]
+                                  ],
+                       "rms_deg":  0.8334121071568201,
+                       "residuals_deg":  [
+                                             0.9687902228207986,
+                                             0.8756644066653451,
+                                             0.6151297197607749
+                                         ],
+                       "pair_count":  3,
+                       "input_pair_count":  3,
+                       "frame_ids":  [
+                                         172,
+                                         2625,
+                                         3510
+                                     ],
+                       "inlier_frame_ids":  [
+                                                172,
+                                                2625,
+                                                3510
+                                            ],
+                       "rejected_frame_ids":  [
+
+                                              ],
+                       "distinct_motion_count":  3,
+                       "candidate_axis_pair_count":  3,
+                       "inlier_axis_pair_count":  3,
+                       "rejected_axis_pair_count":  0,
+                       "all_axis_residuals_deg":  [
+                                                      0.9687902228207986,
+                                                      0.8756644066653451,
+                                                      0.6151297197607731
+                                                  ],
+                       "inlier_threshold_deg":  6.0
+                   },
+    "ready_to_finalize":  true
+}
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123> $root = "C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1"
+PS C:\Users\18123>
+PS C:\Users\18123> Get-ChildItem "$root\web\src" -Recurse -File |
+>>     Select-String -Pattern "trusted_camera_pair_count|camera_pair_count|IMU/camera pairs|camera pairs" |
+>>     Select-Object Path, LineNumber, Line
+
+Path
+----
+C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\web\src\components\ImuSta...
+C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\web\src\components\ImuSta...
+C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\web\src\components\ImuSta...
+
+
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123> $path = "$env:APPDATA\ElectronicViewfinder\imu\sensor_alignment.json"
+PS C:\Users\18123> $a = Get-Content $path -Raw | ConvertFrom-Json
+PS C:\Users\18123>
+PS C:\Users\18123> [PSCustomObject]@{
+>>     SensorAlignment       = $a.mapping_status
+>>     CameraAlignment       = $a.camera_from_telescope_status
+>>     CameraTiming          = $a.camera_timing_status
+>>     CalibrationMethod     = $a.calibration_evidence.calibration_method
+>>     CameraFitRMS          = $a.calibration_evidence.camera_evidence.rms_deg
+>>     CameraFitPairs        = $a.calibration_evidence.camera_evidence.pair_count
+>>     ExposureMidpointReady = $a.camera_timing_evidence.exposure_midpoint_verified
+>> } | Format-List
+
+
+SensorAlignment       : VERIFIED
+CameraAlignment       : VERIFIED
+CameraTiming          : STATIONARY_CAPTURE_ONLY
+CalibrationMethod     : physical_sweeps_and_stationary_camera_pairs_robust_v4
+CameraFitRMS          : 0.8334121071568201
+CameraFitPairs        : 3
+ExposureMidpointReady : False
+
+
+
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123> $root = "C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1"
+PS C:\Users\18123>
+PS C:\Users\18123> Get-ChildItem "$root" -Recurse -File -Include *.py,*.cpp,*.h,*.hpp,*.cs |
+>>     Select-String -Pattern `
+>>         "directshow_sample_callback_qpc|exposure_midpoint_verified|timestamp_quality|timing_uncertainty_s|IMediaSample|SampleCB|BufferCB|GetTime" `
+>>         -Context 5,8 |
+>>     Select-Object -First 100
+
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\incl
+ude\nuitka\tracing.h:39:    printf("%02d:%02d:%02d.%03d:", t.wHour, t.wMinute, t.wSecond, t.wMilliseconds);
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\incl
+ude\nuitka\tracing.h:40:}
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\incl
+ude\nuitka\tracing.h:41:#else
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\incl
+ude\nuitka\tracing.h:42:static void inline PRINT_TIME_STAMP(void) {
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\incl
+ude\nuitka\tracing.h:43:    struct timeval tv;
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\incl
+ude\nuitka\tracing.h:44:    gettimeofday(&tv, NULL);
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\incl
+ude\nuitka\tracing.h:45:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\incl
+ude\nuitka\tracing.h:46:    time_t now_time = tv.tv_sec;
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\incl
+ude\nuitka\tracing.h:47:    struct tm *now_tm = localtime(&now_time);
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\incl
+ude\nuitka\tracing.h:48:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\incl
+ude\nuitka\tracing.h:49:    char tm_buf[64];
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\incl
+ude\nuitka\tracing.h:50:    strftime(tm_buf, sizeof(tm_buf), "%Y-%m-%d %H:%M:%S", now_tm);
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\incl
+ude\nuitka\tracing.h:51:    printf("%s.%03ld ", tm_buf, tv.tv_usec / 1000);
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\incl
+ude\nuitka\tracing.h:52:}
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\Scon
+sSpawn.py:104:    thread.join(360)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\Scon
+sSpawn.py:105:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\Scon
+sSpawn.py:106:    if thread.is_alive():
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\Scon
+sSpawn.py:107:        reportSlowCompilation(
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\Scon
+sSpawn.py:108:            env=env,
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\Scon
+sSpawn.py:109:            delta_time=thread.timer_report.getTimer().getDelta(),
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\Scon
+sSpawn.py:110:            source_filename=source_filename,
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\Scon
+sSpawn.py:111:        )
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\Scon
+sSpawn.py:112:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\Scon
+sSpawn.py:113:    thread.join()
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\Scon
+sSpawn.py:114:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\Scon
+sSpawn.py:115:    updateSconsProgressBar()
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\Scon
+sSpawn.py:116:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\Scon
+sSpawn.py:117:    return thread.getProcessResult()
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\Scon
+sSpawn.py:484:        thread.join(360)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\Scon
+sSpawn.py:485:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\Scon
+sSpawn.py:486:        if thread.is_alive():
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\Scon
+sSpawn.py:487:            reportSlowCompilation(
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\Scon
+sSpawn.py:488:                env=env,
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\Scon
+sSpawn.py:489:                delta_time=thread.timer_report.getTimer().getDelta(),
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\Scon
+sSpawn.py:490:                source_filename=source_filename,
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\Scon
+sSpawn.py:491:            )
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\Scon
+sSpawn.py:492:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\Scon
+sSpawn.py:493:        thread.join()
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\Scon
+sSpawn.py:494:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\Scon
+sSpawn.py:495:        spawn_result = thread.getSpawnResult()
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\Scon
+sSpawn.py:496:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\build\Scon
+sSpawn.py:497:        if spawn_result.exit_code == 0 and spawn_result.exception is None:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\plugins\Pl
+uginsUsage.py:24:                message="", decider=False, include_sleep_time=False
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\plugins\Pl
+uginsUsage.py:25:            )
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\plugins\Pl
+uginsUsage.py:26:            with timer_report:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\plugins\Pl
+uginsUsage.py:27:                result = plugin_method(*args, **kw)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\plugins\Pl
+uginsUsage.py:28:
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\plugins\Pl
+uginsUsage.py:29:            counted_plugin_methods[name][1] += timer_report.getTimer().getDelta()
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\plugins\Pl
+uginsUsage.py:30:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\plugins\Pl
+uginsUsage.py:31:            return result
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\plugins\Pl
+uginsUsage.py:32:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\plugins\Pl
+uginsUsage.py:33:        return plugin_method(*args, **kw)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\plugins\Pl
+uginsUsage.py:34:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\plugins\Pl
+uginsUsage.py:35:    return wrapped_plugin_method
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\plugins\Pl
+uginsUsage.py:36:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\plugins\Pl
+uginsUsage.py:37:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\utils\Timi
+ng.py:123:'hardwarePerformanceCounters=true' in your '.wslconfig' file on the Windows host.""")
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\utils\Timi
+ng.py:124:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\utils\Timi
+ng.py:125:        # They might not be allowed.
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\utils\Timi
+ng.py:126:        self.use_perf_counters = use_perf_counters and has_perf_counters
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\utils\Timi
+ng.py:127:
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\utils\Timi
+ng.py:128:    def getTimer(self):
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\utils\Timi
+ng.py:129:        return self.timer
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\utils\Timi
+ng.py:130:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\utils\Timi
+ng.py:131:    def __enter__(self):
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\utils\Timi
+ng.py:132:        stop_stop_class = (
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\utils\Timi
+ng.py:133:            StopWatchWallClock if self.include_sleep_time else StopWatchProcessClock
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\utils\Timi
+ng.py:134:        )
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\utils\Timi
+ng.py:135:        self.timer = stop_stop_class(self.use_perf_counters)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\nuitka\utils\Timi
+ng.py:136:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:53:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:54:TaskID = NewType("TaskID", int)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:55:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:56:ProgressType = TypeVar("ProgressType")
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:57:
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:58:GetTimeCallable = Callable[[], float]
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:59:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:60:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:61:_I = typing.TypeVar("_I", TextIO, BinaryIO)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:62:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:63:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:64:class _TrackThread(Thread):
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:65:    """A thread to periodically update progress."""
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:66:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:950:    """Optional[float]: Total number of steps in this task."""
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:951:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:952:    completed: float
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:953:    """float: Number of steps completed"""
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:954:
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:955:    _get_time: GetTimeCallable
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:956:    """Callable to get the current time."""
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:957:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:958:    finished_time: Optional[float] = None
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:959:    """float: Time task was finished."""
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:960:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:961:    visible: bool = True
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:962:    """bool: Indicates if this task is visible in the progress display."""
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:963:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:1082:        refresh_per_second: float = 10,
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:1083:        speed_estimate_period: float = 30.0,
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:1084:        transient: bool = False,
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:1085:        redirect_stdout: bool = True,
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:1086:        redirect_stderr: bool = True,
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:1087:        get_time: Optional[GetTimeCallable] = None,
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:1088:        disable: bool = False,
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:1089:        expand: bool = False,
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:1090:    ) -> None:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:1091:        assert refresh_per_second > 0, "refresh_per_second must be > 0"
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:1092:        self._lock = RLock()
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:1093:        self.columns = columns or self.get_default_columns()
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:1094:        self.speed_estimate_period = speed_estimate_period
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\rich\
+progress.py:1095:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:307:            if self.connection.get_shutdown() == OpenSSL.SSL.RECEIVED_SHUTDOWN:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:308:                return b""
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:309:            else:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:310:                raise
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:311:        except OpenSSL.SSL.WantReadError as e:
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:312:            if not util.wait_for_read(self.socket, self.socket.gettimeout()):
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:313:                raise TimeoutError("The read operation timed out") from e
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:314:            else:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:315:                return self.recv(*args, **kwargs)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:316:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:317:        # TLS 1.3 post-handshake authentication
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:318:        except OpenSSL.SSL.Error as e:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:319:            raise ssl.SSLError(f"read error: {e!r}") from e
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:320:        else:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:332:            if self.connection.get_shutdown() == OpenSSL.SSL.RECEIVED_SHUTDOWN:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:333:                return 0
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:334:            else:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:335:                raise
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:336:        except OpenSSL.SSL.WantReadError as e:
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:337:            if not util.wait_for_read(self.socket, self.socket.gettimeout()):
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:338:                raise TimeoutError("The read operation timed out") from e
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:339:            else:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:340:                return self.recv_into(*args, **kwargs)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:341:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:342:        # TLS 1.3 post-handshake authentication
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:343:        except OpenSSL.SSL.Error as e:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:344:            raise ssl.SSLError(f"read error: {e!r}") from e
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:345:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:349:    def _send_until_done(self, data: bytes) -> int:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:350:        while True:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:351:            try:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:352:                return self.connection.send(data)  # type: ignore[no-any-return]
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:353:            except OpenSSL.SSL.WantWriteError as e:
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:354:                if not util.wait_for_write(self.socket, self.socket.gettimeout()):
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:355:                    raise TimeoutError() from e
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:356:                continue
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:357:            except OpenSSL.SSL.SysCallError as e:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:358:                raise OSError(e.args[0], str(e)) from e
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:359:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:360:    def sendall(self, data: bytes) -> None:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:361:        total_sent = 0
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:362:        while total_sent < len(data):
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:516:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:517:        while True:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:518:            try:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:519:                cnx.do_handshake()
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:520:            except OpenSSL.SSL.WantReadError as e:
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:521:                if not util.wait_for_read(sock, sock.gettimeout()):
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:522:                    raise TimeoutError("select timed out") from e
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:523:                continue
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:524:            except OpenSSL.SSL.Error as e:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:525:                raise ssl.SSLError(f"bad handshake: {e!r}") from e
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:526:            break
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:527:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:528:        return WrappedSocket(cnx, sock)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\contrib\pyopenssl.py:529:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\util\ssltransport.py:198:        return self.sslobj.compression()
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\util\ssltransport.py:199:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\util\ssltransport.py:200:    def settimeout(self, value: float | None) -> None:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\util\ssltransport.py:201:        self.socket.settimeout(value)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\util\ssltransport.py:202:
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\util\ssltransport.py:203:    def gettimeout(self) -> float | None:
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\util\ssltransport.py:204:        return self.socket.gettimeout()
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\util\ssltransport.py:205:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\util\ssltransport.py:206:    def _decref_socketios(self) -> None:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\util\ssltransport.py:207:        self.socket._decref_socketios()  # type: ignore[attr-defined]
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\util\ssltransport.py:208:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\util\ssltransport.py:209:    def _wrap_ssl_read(self, len: int, buffer: bytearray | None = None) -> int | bytes:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\util\ssltransport.py:210:        try:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\util\ssltransport.py:211:            return self._ssl_io_loop(self.sslobj.read, len, buffer)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pip\_vendor\urlli
+b3\util\ssltransport.py:212:        except ssl.SSLError as e:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+ctionscript.py:94:                'Video', 'XML', 'XMLDocument', 'XMLList', 'XMLNode', 'XMLNodeType', 'XMLSocket',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+ctionscript.py:95:                'XMLUI'), suffix=r'\b'),
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+ctionscript.py:96:             Name.Builtin),
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+ctionscript.py:97:            (words((
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+ctionscript.py:98:                'decodeURI', 'decodeURIComponent', 'encodeURI', 'escape', 'eval', 'isFinite',
+'isNaN',
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+ctionscript.py:99:                'isXMLName', 'clearInterval', 'fscommand', 'getTimer', 'getURL', 'getVersion',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+ctionscript.py:100:                'parseFloat', 'parseInt', 'setInterval', 'trace', 'updateAfterEvent',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+ctionscript.py:101:                'unescape'), suffix=r'\b'),
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+ctionscript.py:102:             Name.Function),
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+ctionscript.py:103:            (r'[$a-zA-Z_]\w*', Name.Other),
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+ctionscript.py:104:            (r'[0-9][0-9]*\.[0-9]+([eE][0-9]+)?[fd]?', Number.Float),
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+ctionscript.py:105:            (r'0x[0-9a-f]+', Number.Hex),
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+ctionscript.py:106:            (r'[0-9]+', Number.Integer),
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+ctionscript.py:107:            (r'"(\\\\|\\[^\\]|[^"\\])*"', String.Double),
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+ctionscript.py:159:             r'dynamic|function|const|get|namespace|package|set)\b',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+ctionscript.py:160:             Keyword.Declaration),
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+ctionscript.py:161:            (r'(true|false|null|NaN|Infinity|-Infinity|undefined|void)\b',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+ctionscript.py:162:             Keyword.Constant),
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+ctionscript.py:163:            (r'(decodeURI|decodeURIComponent|encodeURI|escape|eval|isFinite|isNaN|'
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+ctionscript.py:164:             r'isXMLName|clearInterval|fscommand|getTimer|getURL|getVersion|'
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+ctionscript.py:165:             r'isFinite|parseFloat|parseInt|setInterval|trace|updateAfterEvent|'
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+ctionscript.py:166:             r'unescape)\b', Name.Function),
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+ctionscript.py:167:            (identifier, Name),
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+ctionscript.py:168:            (r'[0-9][0-9]*\.[0-9]+([eE][0-9]+)?[fd]?', Number.Float),
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+ctionscript.py:169:            (r'0x[0-9a-f]+', Number.Hex),
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+ctionscript.py:170:            (r'[0-9]+', Number.Integer),
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+ctionscript.py:171:            (r'"(\\\\|\\[^\\]|[^"\\])*"', String.Double),
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+ctionscript.py:172:            (r"'(\\\\|\\[^\\]|[^'\\])*'", String.Single),
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+utomation.py:73:             r'DetectHiddenText|DetectHiddenWindows|Drive|DriveGet|'
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+utomation.py:74:             r'DriveSpaceFree|Edit|Else|EnvAdd|EnvDiv|EnvGet|EnvMult|EnvSet|'
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+utomation.py:75:             r'EnvSub|EnvUpdate|Exit|ExitApp|FileAppend|'
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+utomation.py:76:             r'FileCopy|FileCopyDir|FileCreateDir|FileCreateShortcut|'
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+utomation.py:77:             r'FileDelete|FileGetAttrib|FileGetShortcut|FileGetSize|'
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+utomation.py:78:             r'FileGetTime|FileGetVersion|FileInstall|FileMove|FileMoveDir|'
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+utomation.py:79:             r'FileRead|FileReadLine|FileRecycle|FileRecycleEmpty|'
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+utomation.py:80:             r'FileRemoveDir|FileSelectFile|FileSelectFolder|FileSetAttrib|'
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+utomation.py:81:             r'FileSetTime|FormatTime|GetKeyState|Gosub|Goto|GroupActivate|'
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+utomation.py:82:             r'GroupAdd|GroupClose|GroupDeactivate|Gui|GuiControl|'
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+utomation.py:83:             r'GuiControlGet|Hotkey|IfEqual|IfExist|IfGreaterOrEqual|IfGreater|'
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+utomation.py:84:             r'IfInString|IfLess|IfLessOrEqual|IfMsgBox|IfNotEqual|IfNotExist|'
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+utomation.py:85:             r'IfNotInString|IfWinActive|IfWinExist|IfWinNotActive|'
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+utomation.py:86:             r'IfWinNotExist|If |ImageSearch|IniDelete|IniRead|IniWrite|'
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+utomation.py:233:    drivemapadd drivemapdel drivemapget drivesetlabel drivespacefree
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+utomation.py:234:    drivespacetotal drivestatus envget envset envupdate eval execute exp
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+utomation.py:235:    filechangedir fileclose filecopy filecreatentfslink filecreateshortcut
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+utomation.py:236:    filedelete fileexists filefindfirstfile filefindnextfile fileflush
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+utomation.py:237:    filegetattrib filegetencoding filegetlongname filegetpos filegetshortcut
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+utomation.py:238:    filegetshortname filegetsize filegettime filegetversion fileinstall filemove
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+utomation.py:239:    fileopen fileopendialog fileread filereadline filerecycle filerecycleempty
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+utomation.py:240:    filesavedialog fileselectfolder filesetattrib filesetpos filesettime
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+utomation.py:241:    filewrite filewriteline floor ftpsetproxy guicreate guictrlcreateavi
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+utomation.py:242:    guictrlcreatebutton guictrlcreatecheckbox guictrlcreatecombo
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+utomation.py:243:    guictrlcreatecontextmenu guictrlcreatedate guictrlcreatedummy
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+utomation.py:244:    guictrlcreateedit guictrlcreategraphic guictrlcreategroup guictrlcreateicon
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+utomation.py:245:    guictrlcreateinput guictrlcreatelabel guictrlcreatelist
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\a
+utomation.py:246:    guictrlcreatelistview guictrlcreatelistviewitem guictrlcreatemenu
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\i
+gor.py:205:         'alog', 'AnnotationInfo', 'AnnotationList', 'area', 'areaXY', 'asin', 'asinh',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\i
+gor.py:206:         'atan', 'atanh', 'atan2', 'AxisInfo', 'AxisLabel', 'AxisList',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\i
+gor.py:207:         'AxisValFromPixel', 'AxonTelegraphAGetDataNum', 'AxonTelegraphAGetDataString',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\i
+gor.py:208:         'AxonTelegraphAGetDataStruct', 'AxonTelegraphGetDataNum',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\i
+gor.py:209:         'AxonTelegraphGetDataString', 'AxonTelegraphGetDataStruct',
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\i
+gor.py:210:         'AxonTelegraphGetTimeoutMs', 'AxonTelegraphSetTimeoutMs', 'Base64Decode',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\i
+gor.py:211:         'Base64Encode', 'Besseli', 'Besselj', 'Besselk', 'Bessely', 'beta', 'betai',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\i
+gor.py:212:         'BinarySearch', 'BinarySearchInterp', 'binomial', 'binomialln', 'binomialNoise',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\i
+gor.py:213:         'cabs', 'CaptureHistory', 'CaptureHistoryStart', 'ceil', 'centerOfMass',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\i
+gor.py:214:         'centerOfMassXY', 'cequal', 'char2num', 'chebyshev', 'chebyshevU', 'CheckName',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\i
+gor.py:215:         'ChildWindowList', 'CleanupName', 'cmplx', 'cmpstr', 'conj', 'ContourInfo',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\i
+gor.py:216:         'ContourNameList', 'ContourNameToWaveRef', 'ContourZ', 'ControlNameList',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\i
+gor.py:217:         'ConvertTextEncoding', 'cos', 'cosh', 'cosIntegral', 'cot', 'coth',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\i
+gor.py:218:         'CountObjects', 'CountObjectsDFR', 'cpowi', 'CreateDataObjectName',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+atlab.py:1126:                        "getNumRows",
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+atlab.py:1127:                        "getOpenFiles",
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+atlab.py:1128:                        "getProfiles",
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+atlab.py:1129:                        "getPropertyGroupsImpl",
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+atlab.py:1130:                        "getReport",
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+atlab.py:1131:                        "getTimeStr",
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+atlab.py:1132:                        "getVersion",
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+atlab.py:1133:                        "getabstime",
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+atlab.py:1134:                        "getappdata",
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+atlab.py:1135:                        "getaudiodata",
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+atlab.py:1136:                        "getdatasamples",
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+atlab.py:1137:                        "getdatasamplesize",
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+atlab.py:1138:                        "getenv",
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+atlab.py:1139:                        "getfield",
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+atlab.py:1147:                        "getpref",
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+atlab.py:1148:                        "getqualitydesc",
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+atlab.py:1149:                        "getrangefromclass",
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+atlab.py:1150:                        "getsamples",
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+atlab.py:1151:                        "getsampleusingtime",
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+atlab.py:1152:                        "gettimeseriesnames",
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+atlab.py:1153:                        "gettsafteratevent",
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+atlab.py:1154:                        "gettsafterevent",
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+atlab.py:1155:                        "gettsatevent",
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+atlab.py:1156:                        "gettsbeforeatevent",
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+atlab.py:1157:                        "gettsbeforeevent",
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+atlab.py:1158:                        "gettsbetweenevents",
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+atlab.py:1159:                        "getvaropts",
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+atlab.py:1160:                        "ginput",
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+osel.py:269:    'getsize',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+osel.py:270:    'getstart',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+osel.py:271:    'getsucc',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+osel.py:272:    'getsysinfo',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+osel.py:273:    'getsysstat',
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+osel.py:274:    'gettime',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+osel.py:275:    'gettmpdir',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+osel.py:276:    'gettrim',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+osel.py:277:    'getweekday',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+osel.py:278:    'getyear',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+osel.py:279:    'inserttext',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+osel.py:280:    'isvalid',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+osel.py:281:    'jointext',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+osel.py:282:    'makedir',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+osel.py:359:    'getnextevent',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+osel.py:360:    'getnode',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+osel.py:361:    'getrmtid',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+osel.py:362:    'getstatus',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+osel.py:363:    'getsysinfo',
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+osel.py:364:    'gettimer',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+osel.py:365:    'getuid',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+osel.py:366:    'getvalue',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+osel.py:367:    'isqueueempty',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+osel.py:368:    'load',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+osel.py:369:    'nullevent',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+osel.py:370:    'peeknextevent',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+osel.py:371:    'resetmodpar',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\m
+osel.py:372:    'run',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\p
+ascal.py:190:            'floattostrf', 'floattotext', 'floattotextfmt', 'fmtloadstr',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\p
+ascal.py:191:            'fmtstr', 'forcedirectories', 'format', 'formatbuf', 'formatcurr',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\p
+ascal.py:192:            'formatdatetime', 'formatfloat', 'freeandnil', 'getcurrentdir',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\p
+ascal.py:193:            'getenvironmentvariable', 'getfileversion', 'getformatsettings',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\p
+ascal.py:194:            'getlocaleformatsettings', 'getmodulename', 'getpackagedescription',
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\p
+ascal.py:195:            'getpackageinfo', 'gettime', 'guidtostring', 'incamonth',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\p
+ascal.py:196:            'includetrailingbackslash', 'includetrailingpathdelimiter',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\p
+ascal.py:197:            'incmonth', 'initializepackage', 'interlockeddecrement',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\p
+ascal.py:198:            'interlockedexchange', 'interlockedexchangeadd',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\p
+ascal.py:199:            'interlockedincrement', 'inttohex', 'inttostr', 'isdelimiter',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\p
+ascal.py:200:            'isequalguid', 'isleapyear', 'ispathdelimiter', 'isvalidident',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\p
+ascal.py:201:            'languages', 'lastdelimiter', 'loadpackage', 'loadstr',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\p
+ascal.py:202:            'lowercase', 'msecstotimestamp', 'newstr', 'nextcharindex', 'now',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\p
+ascal.py:203:            'outofmemoryerror', 'quotedstr', 'raiselastoserror',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\t
+eraterm.py:140:                r'getipv6addr|'
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\t
+eraterm.py:141:                r'getmodemstatus|'
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\t
+eraterm.py:142:                r'getpassword|'
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\t
+eraterm.py:143:                r'getpassword2|'
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\t
+eraterm.py:144:                r'getspecialfolder|'
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\t
+eraterm.py:145:                r'gettime|'
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\t
+eraterm.py:146:                r'gettitle|'
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\t
+eraterm.py:147:                r'getttdir|'
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\t
+eraterm.py:148:                r'getttpos|'
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\t
+eraterm.py:149:                r'getver|'
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\t
+eraterm.py:150:                # 'goto' is handled separately.
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\t
+eraterm.py:151:                r'if|'
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\t
+eraterm.py:152:                r'ifdefined|'
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\t
+eraterm.py:153:                r'include|'
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\u
+nicon.py:83:                'filepair', 'FillArc', 'FillCircle', 'FillPolygon',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\u
+nicon.py:84:                'FillRectangle', 'find', 'flock', 'flush', 'Font', 'fork',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\u
+nicon.py:85:                'FreeColor', 'FreeSpace', 'function',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\u
+nicon.py:86:                'get', 'getch', 'getche', 'getegid', 'getenv', 'geteuid',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\u
+nicon.py:87:                'getgid', 'getgr', 'gethost', 'getpgrp', 'getpid', 'getppid',
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\u
+nicon.py:88:                'getpw', 'getrusage', 'getserv', 'GetSpace', 'gettimeofday',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\u
+nicon.py:89:                'getuid', 'globalnames', 'GotoRC', 'GotoXY', 'gtime', 'hardlink',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\u
+nicon.py:90:                'iand', 'icom', 'IdentityMatrix', 'image', 'InPort', 'insert',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\u
+nicon.py:91:                'Int86', 'integer', 'ioctl', 'ior', 'ishift', 'istate', 'ixor',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\u
+nicon.py:92:                'kbhit', 'key', 'keyword', 'kill',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\u
+nicon.py:93:                'left', 'Len', 'list', 'load', 'loadfunc', 'localnames',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\u
+nicon.py:94:                'lock', 'log', 'Lower', 'lstat',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\u
+nicon.py:95:                'many', 'map', 'match', 'MatrixMode', 'max', 'member',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\u
+nicon.py:96:                'membernames', 'methodnames', 'methods', 'min', 'mkdir', 'move',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\u
+nicon.py:225:                'fcntl', 'fdup', 'fetch', 'Fg', 'fieldnames',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\u
+nicon.py:226:                'FillArc', 'FillCircle', 'FillPolygon',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\u
+nicon.py:227:                'FillRectangle', 'find', 'flock', 'flush', 'Font',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\u
+nicon.py:228:                'FreeColor', 'FreeSpace', 'function',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\u
+nicon.py:229:                'get', 'getch', 'getche', 'getenv',
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\u
+nicon.py:230:                'GetSpace', 'gettimeofday',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\u
+nicon.py:231:                'getuid', 'globalnames', 'GotoRC', 'GotoXY', 'gtime', 'hardlink',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\u
+nicon.py:232:                'iand', 'icom', 'IdentityMatrix', 'image', 'InPort', 'insert',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\u
+nicon.py:233:                'Int86', 'integer', 'ioctl', 'ior', 'ishift', 'istate', 'ixor',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\u
+nicon.py:234:                'kbhit', 'key', 'keyword', 'kill',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\u
+nicon.py:235:                'left', 'Len', 'list', 'load', 'loadfunc', 'localnames',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\u
+nicon.py:236:                'lock', 'log', 'Lower', 'lstat',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\u
+nicon.py:237:                'many', 'map', 'match', 'MatrixMode', 'max', 'member',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\u
+nicon.py:238:                'membernames', 'methodnames', 'methods', 'min', 'mkdir', 'move',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+lasso_builtins.py:2158:        'date_gethour',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+lasso_builtins.py:2159:        'date_getlocaltimezone',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+lasso_builtins.py:2160:        'date_getminute',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+lasso_builtins.py:2161:        'date_getmonth',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+lasso_builtins.py:2162:        'date_getsecond',
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+lasso_builtins.py:2163:        'date_gettime',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+lasso_builtins.py:2164:        'date_getyear',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+lasso_builtins.py:2165:        'date_gmttolocal',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+lasso_builtins.py:2166:        'date_localtogmt',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+lasso_builtins.py:2167:        'date_maximum',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+lasso_builtins.py:2168:        'date_minimum',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+lasso_builtins.py:2169:        'date_msec',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+lasso_builtins.py:2170:        'date_setformat',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+lasso_builtins.py:2171:        'date_subtract',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+mql_builtins.py:183:    'ObjectGetDouble',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+mql_builtins.py:184:    'ObjectGetFiboDescription',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+mql_builtins.py:185:    'ObjectGetInteger',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+mql_builtins.py:186:    'ObjectGetShiftByValue',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+mql_builtins.py:187:    'ObjectGetString',
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+mql_builtins.py:188:    'ObjectGetTimeByValue',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+mql_builtins.py:189:    'ObjectGetValueByShift',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+mql_builtins.py:190:    'ObjectGetValueByTime',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+mql_builtins.py:191:    'ObjectGet',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+mql_builtins.py:192:    'ObjectMove',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+mql_builtins.py:193:    'ObjectName',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+mql_builtins.py:194:    'ObjectSetDouble',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+mql_builtins.py:195:    'ObjectSetFiboDescription',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+mql_builtins.py:196:    'ObjectSetInteger',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+php_builtins.py:337:               'date_timestamp_set',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+php_builtins.py:338:               'date_timezone_get',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+php_builtins.py:339:               'date_timezone_set',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+php_builtins.py:340:               'date',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+php_builtins.py:341:               'getdate',
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+php_builtins.py:342:               'gettimeofday',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+php_builtins.py:343:               'gmdate',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+php_builtins.py:344:               'gmmktime',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+php_builtins.py:345:               'gmstrftime',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+php_builtins.py:346:               'idate',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+php_builtins.py:347:               'localtime',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+php_builtins.py:348:               'microtime',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+php_builtins.py:349:               'mktime',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+php_builtins.py:350:               'strftime',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+scheme_builtins.py:639:    "getservent",
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+scheme_builtins.py:640:    "getsid",
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+scheme_builtins.py:641:    "getsockname",
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+scheme_builtins.py:642:    "getsockopt",
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+scheme_builtins.py:643:    "gettext",
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+scheme_builtins.py:644:    "gettimeofday",
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+scheme_builtins.py:645:    "getuid",
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+scheme_builtins.py:646:    "gmtime",
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+scheme_builtins.py:647:    "group:gid",
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+scheme_builtins.py:648:    "group:mem",
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+scheme_builtins.py:649:    "group:name",
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+scheme_builtins.py:650:    "group:passwd",
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+scheme_builtins.py:651:    "hash",
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+scheme_builtins.py:652:    "hash-clear!",
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+sourcemod_builtins.py:867:    'IsPluginDebugging',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+sourcemod_builtins.py:868:    'GetPluginInfo',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+sourcemod_builtins.py:869:    'FindPluginByNumber',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+sourcemod_builtins.py:870:    'SetFailState',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+sourcemod_builtins.py:871:    'ThrowError',
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+sourcemod_builtins.py:872:    'GetTime',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+sourcemod_builtins.py:873:    'FormatTime',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+sourcemod_builtins.py:874:    'LoadGameConfigFile',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+sourcemod_builtins.py:875:    'GameConfGetOffset',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+sourcemod_builtins.py:876:    'GameConfGetKeyValue',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+sourcemod_builtins.py:877:    'GameConfGetAddress',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+sourcemod_builtins.py:878:    'GetSysTickCount',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+sourcemod_builtins.py:879:    'AutoExecConfig',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\pygments\lexers\_
+sourcemod_builtins.py:880:    'RegPluginLibrary',
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\lib\win32ti
+mezone.py:452:            value = datetime.timedelta(minutes=value)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\lib\win32ti
+mezone.py:453:        return value
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\lib\win32ti
+mezone.py:454:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\lib\win32ti
+mezone.py:455:    @classmethod
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\lib\win32ti
+mezone.py:456:    def current(cls):
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\lib\win32ti
+mezone.py:457:        "Windows Platform SDK GetTimeZoneInformation"
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\lib\win32ti
+mezone.py:458:        code, tzi = win32api.GetTimeZoneInformation(True)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\lib\win32ti
+mezone.py:459:        return code, cls(*tzi)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\lib\win32ti
+mezone.py:460:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\lib\win32ti
+mezone.py:461:    def set(self) -> None:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\lib\win32ti
+mezone.py:462:        tzi = tuple(getattr(self, n) for n, t in self._fields_)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\lib\win32ti
+mezone.py:463:        win32api.SetTimeZoneInformation(tzi)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\lib\win32ti
+mezone.py:464:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\lib\win32ti
+mezone.py:465:    def copy(self) -> Self:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\lib\win32ti
+mezone.py:466:        # XXX - this is no longer a copy!
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\lib\win32ti
+mezone.py:474:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\lib\win32ti
+mezone.py:475:    @staticmethod
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\lib\win32ti
+mezone.py:476:    def _locate_day(year, cutoff) -> datetime.datetime:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\lib\win32ti
+mezone.py:477:        """
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\lib\win32ti
+mezone.py:478:        Takes a SYSTEMTIME object, such as retrieved from a TIME_ZONE_INFORMATION
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\lib\win32ti
+mezone.py:479:        structure or call to GetTimeZoneInformation and interprets it based on the given
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\lib\win32ti
+mezone.py:480:        year to identify the actual day.
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\lib\win32ti
+mezone.py:481:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\lib\win32ti
+mezone.py:482:        This method is necessary because the SYSTEMTIME structure refers to a day by its
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\lib\win32ti
+mezone.py:483:        day of the week and week of the month (e.g. 4th saturday in March).
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\lib\win32ti
+mezone.py:484:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\lib\win32ti
+mezone.py:485:        >>> SATURDAY = 6
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\lib\win32ti
+mezone.py:486:        >>> MARCH = 3
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\lib\win32ti
+mezone.py:487:        >>> st = SYSTEMTIME(2000, MARCH, SATURDAY, 4, 0, 0, 0, 0)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\test\test_w
+in32api.py:27:        self.assertEqual(name, win32api.GetUserNameEx(win32api.NameSamCompatible))
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\test\test_w
+in32api.py:28:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\test\test_w
+in32api.py:29:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\test\test_w
+in32api.py:30:class TestTime(unittest.TestCase):
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\test\test_w
+in32api.py:31:    def testTimezone(self):
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\test\test_w
+in32api.py:32:        # GetTimeZoneInformation
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\test\test_w
+in32api.py:33:        rc, tzinfo = win32api.GetTimeZoneInformation()
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\test\test_w
+in32api.py:34:        if rc == win32con.TIME_ZONE_ID_DAYLIGHT:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\test\test_w
+in32api.py:35:            tz_str = tzinfo[4]
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\test\test_w
+in32api.py:36:            tz_time = tzinfo[5]
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\test\test_w
+in32api.py:37:        else:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\test\test_w
+in32api.py:38:            tz_str = tzinfo[1]
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\test\test_w
+in32api.py:39:            tz_time = tzinfo[2]
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\test\test_w
+in32api.py:40:        # for the sake of code exercise but don't output
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\test\test_w
+in32api.py:41:        tz_str.encode()
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\test\test_w
+in32api.py:51:        win32api.GetDateFormat(0, date_flags, 0)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\test\test_w
+in32api.py:52:        win32api.GetDateFormat(0, date_flags, datetime.datetime.now())
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\test\test_w
+in32api.py:53:        win32api.GetDateFormat(0, date_flags, time.time())
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\test\test_w
+in32api.py:54:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\test\test_w
+in32api.py:55:    def TestTimeFormat(self):
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\test\test_w
+in32api.py:56:        win32api.GetTimeFormat(0, 0, None)
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\test\test_w
+in32api.py:57:        win32api.GetTimeFormat(0, 0, 0)
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\test\test_w
+in32api.py:58:        win32api.GetTimeFormat(0, 0, datetime.datetime.now())
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\test\test_w
+in32api.py:59:        win32api.GetTimeFormat(0, 0, time.time())
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\test\test_w
+in32api.py:60:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\test\test_w
+in32api.py:61:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\test\test_w
+in32api.py:62:class Registry(unittest.TestCase):
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\test\test_w
+in32api.py:63:    key_name = r"PythonTestHarness\Whatever"
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\test\test_w
+in32api.py:64:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\test\test_w
+in32api.py:65:    def test1(self):
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\test\test_w
+in32api.py:66:        # This used to leave a stale exception behind.
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32\test\test_w
+in32api.py:67:        def reg_operation():
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32com\makegw\m
+akegwparse.py:483:        return "<o PyDateTime>"
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32com\makegw\m
+akegwparse.py:484:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32com\makegw\m
+akegwparse.py:485:    def GetParsePostCode(self):
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32com\makegw\m
+akegwparse.py:486:        # variable was declared with only the builtinIndirection
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32com\makegw\m
+akegwparse.py:487:        ### NOTE: this is an [in] ... so use only builtin
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32com\makegw\m
+akegwparse.py:488:        return '\tif (!PyTime_Check(ob{})) {{\n\t\tPyErr_SetString(PyExc_TypeError, "The argument
+must be a PyTime object");\n\t\tbPythonIsHappy = FALSE;\n\t}}\n\tif (!((PyTime *)ob{})->GetTime({})) bPythonIsHappy =
+FALSE;\n'.format(
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32com\makegw\m
+akegwparse.py:489:            self.arg.name,
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32com\makegw\m
+akegwparse.py:490:            self.arg.name,
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32com\makegw\m
+akegwparse.py:491:            self.GetIndirectedArgName(self.builtinIndirection, 1),
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32com\makegw\m
+akegwparse.py:492:        )
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32com\makegw\m
+akegwparse.py:493:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32com\makegw\m
+akegwparse.py:494:    def GetBuildForInterfacePreCode(self):
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32com\makegw\m
+akegwparse.py:495:        ### use just the builtinIndirection again...
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32com\makegw\m
+akegwparse.py:496:        notdirected = self.GetIndirectedArgName(self.builtinIndirection, 0)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32comext\bits\
+test\show_all_jobs.py:33:    print("Id:", job.GetId())
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32comext\bits\
+test\show_all_jobs.py:34:    print("State:", states.get(job.GetState()))
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32comext\bits\
+test\show_all_jobs.py:35:    print("Type:", job_types.get(job.GetType()))
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32comext\bits\
+test\show_all_jobs.py:36:    print("Owner:", job.GetOwner())
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32comext\bits\
+test\show_all_jobs.py:37:    print("Errors:", job.GetErrorCount())
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32comext\bits\
+test\show_all_jobs.py:38:    print("Created/Modified/Finished times:", [str(t) for t in job.GetTimes()])
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32comext\bits\
+test\show_all_jobs.py:39:    bytes_tot, bytes_xf, files_tot, files_xf = job.GetProgress()
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32comext\bits\
+test\show_all_jobs.py:40:    print("Bytes: %d complete of %d total" % (bytes_xf, bytes_tot))
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32comext\bits\
+test\show_all_jobs.py:41:    print("Files: %d complete of %d total" % (files_xf, files_tot))
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32comext\bits\
+test\show_all_jobs.py:42:    for f in job.EnumFiles():
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32comext\bits\
+test\show_all_jobs.py:43:        bytes, total, done = f.GetProgress()
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32comext\bits\
+test\show_all_jobs.py:44:        print("  Remote:", f.GetRemoteName())
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32comext\bits\
+test\show_all_jobs.py:45:        print("  Local:", f.GetLocalName())
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-packages\win32comext\bits\
+test\show_all_jobs.py:46:        print("  Progress: %d of %d bytes - completed=%s)" % (bytes, total, done))
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:491:                raise ValueError("camera_from_telescope calibration is not VERIFIED")
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:492:            timing = alignment.get("camera_timing_evidence")
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:493:            if (
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:494:                alignment.get("camera_timing_status") != "VERIFIED_EXPOSURE_MIDPOINT"
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:495:                or not isinstance(timing, dict)
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:496:                or timing.get("timestamp_quality") != "exposure_midpoint"
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:497:                or timing.get("exposure_midpoint_verified") is not True
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:498:                or timing.get("evidence_origin") != "physical"
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:499:                or timing.get("clock_sync_verified") is not True
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:500:                or not isinstance(timing.get("timing_uncertainty_s"), (int, float))
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:501:                or not np.isfinite(timing["timing_uncertainty_s"])
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:502:                or not 0.0 <= timing["timing_uncertainty_s"] <= 0.010
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:503:            ):
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:504:                raise ValueError(
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:505:                    "camera exposure-midpoint timing is not physically verified "
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:506:                    "with <=10 ms uncertainty"
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:507:                )
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:508:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:509:            matrix = np.asarray(alignment["camera_from_telescope"], dtype=float)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:510:            if matrix.shape != (3, 3) or not np.isfinite(matrix).all():
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:957:        sensor_mapping_verified = bool(
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:958:            service is not None
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:959:            and getattr(service, "sensor_mapping_verified", False)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:960:        )
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:961:
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:962:        timing_uncertainty = getattr(frame_metadata, "timing_uncertainty_s", None)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:963:        try:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:964:            timing_uncertainty = float(timing_uncertainty)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:965:        except (TypeError, ValueError):
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:966:            timing_uncertainty = float("inf")
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:967:        timing_verified = bool(
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:968:            getattr(frame_metadata, "timestamp_quality", "untrusted") == "exposure_midpoint"
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:969:            and getattr(frame_metadata, "clock_sync_verified", False) is True
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:970:            and getattr(frame_metadata, "exposure_midpoint_verified", False) is True
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:971:            and getattr(frame_metadata, "evidence_origin", "untrusted") == "physical"
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:972:            and 0.0 <= timing_uncertainty <= 0.010
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:973:        )
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:974:        if (
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:975:            not pointing.valid
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:976:            or service is None
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:977:            or not sensor_mapping_verified
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:978:            or camera_from_telescope is None
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:1149:            raise RuntimeError("IMU workflow is not running")
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:1150:        measured = workflow.measured_result()
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:1151:        timing_evidence = measured.get("camera_timing_evidence")
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:1152:        if (
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:1153:            not isinstance(timing_evidence, dict)
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:1154:            or timing_evidence.get("timestamp_quality") != "exposure_midpoint"
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:1155:            or timing_evidence.get("exposure_midpoint_verified") is not True
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:1156:            or timing_evidence.get("evidence_origin") != "physical"
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:1157:            or timing_evidence.get("clock_sync_verified") is not True
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:1158:            or not isinstance(timing_evidence.get("timing_uncertainty_s"), (int, float))
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:1159:            or not np.isfinite(timing_evidence["timing_uncertainty_s"])
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:1160:            or not 0.0 <= timing_evidence["timing_uncertainty_s"] <= 0.010
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:1161:        ):
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:1162:            raise RuntimeError(
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:1163:                "Camera exposure-midpoint timing must be physically verified "
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:1164:                "with <=10 ms uncertainty; callback/QPC timing is insufficient"
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:1165:            )
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:1166:        sensor_matrix = np.asarray(measured["sensor_to_telescope"], dtype=float)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:1167:        camera_matrix = np.asarray(measured["camera_from_telescope"], dtype=float)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_celestial_readout_20261127_142958\
+engine.py:1168:        if not getattr(service, "sensor_mapping_verified", False):
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:491:                raise ValueError("camera_from_telescope calibration is not VERIFIED")
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:492:            timing = alignment.get("camera_timing_evidence")
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:493:            if (
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:494:                alignment.get("camera_timing_status") != "VERIFIED_EXPOSURE_MIDPOINT"
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:495:                or not isinstance(timing, dict)
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:496:                or timing.get("timestamp_quality") != "exposure_midpoint"
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:497:                or timing.get("exposure_midpoint_verified") is not True
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:498:                or timing.get("evidence_origin") != "physical"
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:499:                or timing.get("clock_sync_verified") is not True
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:500:                or not isinstance(timing.get("timing_uncertainty_s"), (int, float))
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:501:                or not np.isfinite(timing["timing_uncertainty_s"])
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:502:                or not 0.0 <= timing["timing_uncertainty_s"] <= 0.010
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:503:            ):
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:504:                raise ValueError(
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:505:                    "camera exposure-midpoint timing is not physically verified "
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:506:                    "with <=10 ms uncertainty"
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:507:                )
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:508:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:509:            matrix = np.asarray(alignment["camera_from_telescope"], dtype=float)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:510:            if matrix.shape != (3, 3) or not np.isfinite(matrix).all():
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:957:        sensor_mapping_verified = bool(
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:958:            service is not None
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:959:            and getattr(service, "sensor_mapping_verified", False)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:960:        )
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:961:
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:962:        timing_uncertainty = getattr(frame_metadata, "timing_uncertainty_s", None)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:963:        try:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:964:            timing_uncertainty = float(timing_uncertainty)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:965:        except (TypeError, ValueError):
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:966:            timing_uncertainty = float("inf")
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:967:        timing_verified = bool(
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:968:            getattr(frame_metadata, "timestamp_quality", "untrusted") == "exposure_midpoint"
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:969:            and getattr(frame_metadata, "clock_sync_verified", False) is True
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:970:            and getattr(frame_metadata, "exposure_midpoint_verified", False) is True
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:971:            and getattr(frame_metadata, "evidence_origin", "untrusted") == "physical"
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:972:            and math.isfinite(timing_uncertainty)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:973:            and 0.0 <= timing_uncertainty <= 0.010
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:974:        )
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:975:        if (
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:976:            not pointing.valid
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:977:            or service is None
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:978:            or not sensor_mapping_verified
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:1150:            raise RuntimeError("IMU workflow is not running")
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:1151:        measured = workflow.measured_result()
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:1152:        timing_evidence = measured.get("camera_timing_evidence")
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:1153:        if (
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:1154:            not isinstance(timing_evidence, dict)
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:1155:            or timing_evidence.get("timestamp_quality") != "exposure_midpoint"
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:1156:            or timing_evidence.get("exposure_midpoint_verified") is not True
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:1157:            or timing_evidence.get("evidence_origin") != "physical"
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:1158:            or timing_evidence.get("clock_sync_verified") is not True
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:1159:            or not isinstance(timing_evidence.get("timing_uncertainty_s"), (int, float))
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:1160:            or not np.isfinite(timing_evidence["timing_uncertainty_s"])
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:1161:            or not 0.0 <= timing_evidence["timing_uncertainty_s"] <= 0.010
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:1162:        ):
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:1163:            raise RuntimeError(
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:1164:                "Camera exposure-midpoint timing must be physically verified "
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:1165:                "with <=10 ms uncertainty; callback/QPC timing is insufficient"
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:1166:            )
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:1167:        sensor_matrix = np.asarray(measured["sensor_to_telescope"], dtype=float)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:1168:        camera_matrix = np.asarray(measured["camera_from_telescope"], dtype=float)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\en
+gine.py:1169:        if not getattr(service, "sensor_mapping_verified", False):
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\te
+st_imu_alignment_workflow_synthetic.py:188:        workflow.capture_camera_pair(
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\te
+st_imu_alignment_workflow_synthetic.py:189:            pointing,
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\te
+st_imu_alignment_workflow_synthetic.py:190:            frame_timestamp,
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\te
+st_imu_alignment_workflow_synthetic.py:191:            frame_id,
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\te
+st_imu_alignment_workflow_synthetic.py:192:            SimpleNamespace(
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\te
+st_imu_alignment_workflow_synthetic.py:193:                timestamp_quality="callback",
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\te
+st_imu_alignment_workflow_synthetic.py:194:                clock_sync_verified=True,
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\te
+st_imu_alignment_workflow_synthetic.py:195:                timing_uncertainty_s=0.001,
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\te
+st_imu_alignment_workflow_synthetic.py:196:            ),
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\te
+st_imu_alignment_workflow_synthetic.py:197:        )
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\te
+st_imu_alignment_workflow_synthetic.py:198:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\te
+st_imu_alignment_workflow_synthetic.py:199:    assert workflow.status()["camera_pair_count"] == 4
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\te
+st_imu_alignment_workflow_synthetic.py:200:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\te
+st_imu_alignment_workflow_synthetic.py:201:    camera_fit = workflow.fit_camera_alignment()
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\te
+st_imu_alignment_workflow_synthetic.py:202:    np.testing.assert_allclose(
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134216\te
+st_imu_alignment_workflow_synthetic.py:203:        np.asarray(camera_fit["matrix"]),
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:491:                raise ValueError("camera_from_telescope calibration is not VERIFIED")
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:492:            timing = alignment.get("camera_timing_evidence")
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:493:            if (
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:494:                alignment.get("camera_timing_status") != "VERIFIED_EXPOSURE_MIDPOINT"
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:495:                or not isinstance(timing, dict)
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:496:                or timing.get("timestamp_quality") != "exposure_midpoint"
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:497:                or timing.get("exposure_midpoint_verified") is not True
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:498:                or timing.get("evidence_origin") != "physical"
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:499:                or timing.get("clock_sync_verified") is not True
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:500:                or not isinstance(timing.get("timing_uncertainty_s"), (int, float))
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:501:                or not np.isfinite(timing["timing_uncertainty_s"])
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:502:                or not 0.0 <= timing["timing_uncertainty_s"] <= 0.010
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:503:            ):
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:504:                raise ValueError(
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:505:                    "camera exposure-midpoint timing is not physically verified "
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:506:                    "with <=10 ms uncertainty"
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:507:                )
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:508:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:509:            matrix = np.asarray(alignment["camera_from_telescope"], dtype=float)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:510:            if matrix.shape != (3, 3) or not np.isfinite(matrix).all():
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:957:        sensor_mapping_verified = bool(
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:958:            service is not None
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:959:            and getattr(service, "sensor_mapping_verified", False)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:960:        )
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:961:
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:962:        timing_uncertainty = getattr(frame_metadata, "timing_uncertainty_s", None)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:963:        try:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:964:            timing_uncertainty = float(timing_uncertainty)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:965:        except (TypeError, ValueError):
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:966:            timing_uncertainty = float("inf")
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:967:        timing_verified = bool(
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:968:            getattr(frame_metadata, "timestamp_quality", "untrusted") == "exposure_midpoint"
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:969:            and getattr(frame_metadata, "clock_sync_verified", False) is True
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:970:            and getattr(frame_metadata, "exposure_midpoint_verified", False) is True
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:971:            and getattr(frame_metadata, "evidence_origin", "untrusted") == "physical"
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:972:            and math.isfinite(timing_uncertainty)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:973:            and 0.0 <= timing_uncertainty <= 0.010
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:974:        )
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:975:        if (
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:976:            not pointing.valid
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:977:            or service is None
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:978:            or not sensor_mapping_verified
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:1150:            raise RuntimeError("IMU workflow is not running")
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:1151:        measured = workflow.measured_result()
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:1152:        timing_evidence = measured.get("camera_timing_evidence")
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:1153:        if (
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:1154:            not isinstance(timing_evidence, dict)
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:1155:            or timing_evidence.get("timestamp_quality") != "exposure_midpoint"
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:1156:            or timing_evidence.get("exposure_midpoint_verified") is not True
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:1157:            or timing_evidence.get("evidence_origin") != "physical"
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:1158:            or timing_evidence.get("clock_sync_verified") is not True
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:1159:            or not isinstance(timing_evidence.get("timing_uncertainty_s"), (int, float))
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:1160:            or not np.isfinite(timing_evidence["timing_uncertainty_s"])
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:1161:            or not 0.0 <= timing_evidence["timing_uncertainty_s"] <= 0.010
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:1162:        ):
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:1163:            raise RuntimeError(
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:1164:                "Camera exposure-midpoint timing must be physically verified "
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:1165:                "with <=10 ms uncertainty; callback/QPC timing is insufficient"
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:1166:            )
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:1167:        sensor_matrix = np.asarray(measured["sensor_to_telescope"], dtype=float)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:1168:        camera_matrix = np.asarray(measured["camera_from_telescope"], dtype=float)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\en
+gine.py:1169:        if not getattr(service, "sensor_mapping_verified", False):
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\te
+st_imu_alignment_workflow_synthetic.py:188:        workflow.capture_camera_pair(
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\te
+st_imu_alignment_workflow_synthetic.py:189:            pointing,
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\te
+st_imu_alignment_workflow_synthetic.py:190:            frame_timestamp,
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\te
+st_imu_alignment_workflow_synthetic.py:191:            frame_id,
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\te
+st_imu_alignment_workflow_synthetic.py:192:            SimpleNamespace(
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\te
+st_imu_alignment_workflow_synthetic.py:193:                timestamp_quality="callback",
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\te
+st_imu_alignment_workflow_synthetic.py:194:                clock_sync_verified=True,
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\te
+st_imu_alignment_workflow_synthetic.py:195:                timing_uncertainty_s=0.001,
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\te
+st_imu_alignment_workflow_synthetic.py:196:            ),
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\te
+st_imu_alignment_workflow_synthetic.py:197:        )
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\te
+st_imu_alignment_workflow_synthetic.py:198:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\te
+st_imu_alignment_workflow_synthetic.py:199:    assert workflow.status()["camera_pair_count"] == 4
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\te
+st_imu_alignment_workflow_synthetic.py:200:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\te
+st_imu_alignment_workflow_synthetic.py:201:    camera_fit = workflow.fit_camera_alignment()
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\te
+st_imu_alignment_workflow_synthetic.py:202:    np.testing.assert_allclose(
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_math_timing_20261127_134244\te
+st_imu_alignment_workflow_synthetic.py:203:        np.asarray(camera_fit["matrix"]),
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:36:    frame_id: int
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:37:    frame_timestamp: float
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:38:    device_time_us: int
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:39:    quaternion: tuple[float, float, float, float]
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:40:    camera_to_sky: tuple[tuple[float, float, float], ...]
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:41:    timestamp_quality: str = "untrusted"
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:42:    clock_sync_verified: bool = False
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:43:    timing_uncertainty_s: float | None = None
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:44:    timestamp_source: str = "untrusted"
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:45:    exposure_midpoint_verified: bool = False
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:46:    evidence_origin: str = "untrusted"
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:47:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:48:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:49:class ImuAlignmentWorkflow:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:50:    """Collect and validate actual physical alignment measurements."""
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:51:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:52:    MIN_SWEEP_SAMPLES = 50
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:53:    MIN_SWEEP_ANGLE_DEG = 8.0
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:70:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:71:    @staticmethod
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:72:    def _timing_is_verified(item) -> bool:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:73:        """Only accept independently verified exposure-midpoint timestamps.
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:74:
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:75:        A DirectShow SampleCB/QPC callback timestamp establishes a host clock
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:76:        domain, not the time photons were integrated. It is never sufficient
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:77:        evidence for celestial propagation.
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:78:        """
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:79:        uncertainty = getattr(item, "timing_uncertainty_s", None)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:80:        try:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:81:            uncertainty = float(uncertainty)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:82:        except (TypeError, ValueError):
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:83:            return False
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:84:        return bool(
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:85:            getattr(item, "timestamp_quality", "untrusted") == "exposure_midpoint"
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:86:            and getattr(item, "clock_sync_verified", False) is True
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:87:            and getattr(item, "exposure_midpoint_verified", False) is True
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:88:            and getattr(item, "evidence_origin", "untrusted") == "physical"
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:89:            and math.isfinite(uncertainty)
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:90:            and 0.0 <= uncertainty <= 0.010
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:91:        )
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:92:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:93:    def status(self):
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:94:        with self._lock:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:95:            return {
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:124:                "sensor_fit": self._sensor_fit,
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:125:                "camera_fit": self._camera_fit,
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:126:                "camera_timing_ready": (
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:127:                    len(self._camera_pairs) >= self.MIN_CAMERA_PAIRS
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:128:                    and all(
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:129:                        item.timestamp_quality == "callback"
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:130:                        and item.clock_sync_verified
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:131:                        for item in self._camera_pairs
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:132:                    )
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:133:                ),
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:134:                "ready_to_finalize": (
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:135:                    self._sensor_fit is not None
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:136:                    and self._camera_fit is not None
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:137:                    and len(self._camera_pairs) >= self.MIN_CAMERA_PAIRS
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:138:                    and all(
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:139:                        item.timestamp_quality == "callback"
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:140:                        and item.clock_sync_verified
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:141:                        for item in self._camera_pairs
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:142:                    )
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:143:                ),
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:144:            }
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:145:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:146:    def start_sensor_sweep(self, axis: str, direction: int):
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:147:        axis = str(axis).lower()
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:424:            device_time_us=int(device_time_us),
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:425:            quaternion=tuple(float(v) for v in quaternion),
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:426:            camera_to_sky=tuple(
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:427:                tuple(float(v) for v in row) for row in camera_matrix
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:428:            ),
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:429:            timestamp_quality=frame_metadata.timestamp_quality,
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:430:            clock_sync_verified=bool(frame_metadata.clock_sync_verified),
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:431:            timing_uncertainty_s=frame_metadata.timing_uncertainty_s,
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:432:            timestamp_source=str(getattr(frame_metadata, "timestamp_source", "untrusted")),
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:433:            exposure_midpoint_verified=bool(frame_metadata.exposure_midpoint_verified),
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:434:            evidence_origin=str(frame_metadata.evidence_origin),
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:435:        )
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:436:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:437:        with self._lock:
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:438:            if any(item.frame_id == pair.frame_id for item in self._camera_pairs):
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:439:                return self.status()
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:440:            # One pair per materially distinct pointing pose. This prevents a
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:441:            # stationary scope producing dozens of nearly identical solves
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:525:                "camera_timing_evidence": {
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:526:                    "pair_count": len(self._camera_pairs),
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:527:                    "frame_ids": [item.frame_id for item in self._camera_pairs],
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:528:                    "timestamp_source": self._camera_pairs[0].timestamp_source,
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:529:                    "clock_sync_verified": True,
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:530:                    "timing_uncertainty_s": max(
+> Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:531:                        float(item.timing_uncertainty_s) for item in self._camera_pairs
+  Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\backup_fix_readiness_20261127_134516\alig
+nment_workflow.py:532:                    ),
+
+
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123> $root = "C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1"
+PS C:\Users\18123> $py = "$root\.venv\Scripts\python.exe"
+PS C:\Users\18123>
+PS C:\Users\18123> @'
+>> from pathlib import Path
+>> import re
+>>
+>> root = Path(r"C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1")
+>>
+>> skip = {
+>>     ".venv", ".git", "node_modules", "build", "dist",
+>>     "__pycache__", ".pytest_cache", ".mypy_cache"
+>> }
+>>
+>> patterns = re.compile(
+>>     r"directshow_sample_callback_qpc|"
+>>     r"SampleCB|BufferCB|QueryPerformanceCounter|"
+>>     r"IMediaSample|GetTime\(|GetCurrentPosition|"
+>>     r"timestamp_source|timestamp_quality|"
+>>     r"exposure_midpoint_verified|"
+>>     r"exposure_(time|start|end|duration)",
+>>     re.IGNORECASE
+>> )
+>>
+>> extensions = {".py", ".cpp", ".h", ".hpp", ".cs"}
+>>
+>> files = []
+>> for folder, dirs, names in __import__("os").walk(root):
+>>     dirs[:] = [d for d in dirs if d not in skip]
+>>     for name in names:
+>>         path = Path(folder) / name
+>>         if path.suffix.lower() in extensions:
+>>             files.append(path)
+>>
+>> matches = []
+>> for path in files:
+>>     try:
+>>         lines = path.read_text(encoding="utf-8-sig", errors="replace").splitlines()
+>>     except OSError:
+>>         continue
+>>
+>>     for number, line in enumerate(lines, 1):
+>>         if patterns.search(line):
+>>             matches.append((path.relative_to(root), number, line.strip()))
+>>
+>> print(f"Relevant source matches: {len(matches)}")
+>> print(f"Source files scanned: {len(files)}")
+>> print("\n=== CAMERA EXPOSURE TIMESTAMP SOURCE ===")
+>>
+>> for relative, number, line in matches[:65]:
+>>     print(f"{relative}:{number}: {line[:220]}")
+>>
+>> if len(matches) > 65:
+>>     print(f"\nAdditional matches omitted: {len(matches) - 65}")
+>> '@ | & $py -
+Relevant source matches: 185
+Source files scanned: 215
+
+=== CAMERA EXPOSURE TIMESTAMP SOURCE ===
+backup_celestial_readout_20261127_142958\engine.py:496: or timing.get("timestamp_quality") != "exposure_midpoint"
+backup_celestial_readout_20261127_142958\engine.py:497: or timing.get("exposure_midpoint_verified") is not True
+backup_celestial_readout_20261127_142958\engine.py:968: getattr(frame_metadata, "timestamp_quality", "untrusted") == "exposure_midpoint"
+backup_celestial_readout_20261127_142958\engine.py:970: and getattr(frame_metadata, "exposure_midpoint_verified", False) is True
+backup_celestial_readout_20261127_142958\engine.py:1154: or timing_evidence.get("timestamp_quality") != "exposure_midpoint"
+backup_celestial_readout_20261127_142958\engine.py:1155: or timing_evidence.get("exposure_midpoint_verified") is not True
+backup_fix_math_timing_20261127_134216\engine.py:496: or timing.get("timestamp_quality") != "exposure_midpoint"
+backup_fix_math_timing_20261127_134216\engine.py:497: or timing.get("exposure_midpoint_verified") is not True
+backup_fix_math_timing_20261127_134216\engine.py:968: getattr(frame_metadata, "timestamp_quality", "untrusted") == "exposure_midpoint"
+backup_fix_math_timing_20261127_134216\engine.py:970: and getattr(frame_metadata, "exposure_midpoint_verified", False) is True
+backup_fix_math_timing_20261127_134216\engine.py:1155: or timing_evidence.get("timestamp_quality") != "exposure_midpoint"
+backup_fix_math_timing_20261127_134216\engine.py:1156: or timing_evidence.get("exposure_midpoint_verified") is not True
+backup_fix_math_timing_20261127_134216\test_imu_alignment_workflow_synthetic.py:193: timestamp_quality="callback",
+backup_fix_math_timing_20261127_134244\engine.py:496: or timing.get("timestamp_quality") != "exposure_midpoint"
+backup_fix_math_timing_20261127_134244\engine.py:497: or timing.get("exposure_midpoint_verified") is not True
+backup_fix_math_timing_20261127_134244\engine.py:968: getattr(frame_metadata, "timestamp_quality", "untrusted") == "exposure_midpoint"
+backup_fix_math_timing_20261127_134244\engine.py:970: and getattr(frame_metadata, "exposure_midpoint_verified", False) is True
+backup_fix_math_timing_20261127_134244\engine.py:1155: or timing_evidence.get("timestamp_quality") != "exposure_midpoint"
+backup_fix_math_timing_20261127_134244\engine.py:1156: or timing_evidence.get("exposure_midpoint_verified") is not True
+backup_fix_math_timing_20261127_134244\test_imu_alignment_workflow_synthetic.py:193: timestamp_quality="callback",
+backup_fix_readiness_20261127_134516\alignment_workflow.py:41: timestamp_quality: str = "untrusted"
+backup_fix_readiness_20261127_134516\alignment_workflow.py:44: timestamp_source: str = "untrusted"
+backup_fix_readiness_20261127_134516\alignment_workflow.py:45: exposure_midpoint_verified: bool = False
+backup_fix_readiness_20261127_134516\alignment_workflow.py:75: A DirectShow SampleCB/QPC callback timestamp establishes a host clock
+backup_fix_readiness_20261127_134516\alignment_workflow.py:85: getattr(item, "timestamp_quality", "untrusted") == "exposure_midpoint"
+backup_fix_readiness_20261127_134516\alignment_workflow.py:87: and getattr(item, "exposure_midpoint_verified", False) is True
+backup_fix_readiness_20261127_134516\alignment_workflow.py:129: item.timestamp_quality == "callback"
+backup_fix_readiness_20261127_134516\alignment_workflow.py:139: item.timestamp_quality == "callback"
+backup_fix_readiness_20261127_134516\alignment_workflow.py:429: timestamp_quality=frame_metadata.timestamp_quality,
+backup_fix_readiness_20261127_134516\alignment_workflow.py:432: timestamp_source=str(getattr(frame_metadata, "timestamp_source", "untrusted")),
+backup_fix_readiness_20261127_134516\alignment_workflow.py:433: exposure_midpoint_verified=bool(frame_metadata.exposure_midpoint_verified),
+backup_fix_readiness_20261127_134516\alignment_workflow.py:528: "timestamp_source": self._camera_pairs[0].timestamp_source,
+backup_fix_readiness_20261127_134516\alignment_workflow.py:533: "exposure_midpoint_verified": True,
+backup_fix_readiness_20261127_134516\alignment_workflow.py:535: "timestamp_quality": "exposure_midpoint",
+backup_pr2_20261127_133443\alignment_workflow.py:41: timestamp_quality: str = "untrusted"
+backup_pr2_20261127_133443\alignment_workflow.py:96: item.timestamp_quality == "callback" and item.clock_sync_verified
+backup_pr2_20261127_133443\alignment_workflow.py:104: item.timestamp_quality == "callback"
+backup_pr2_20261127_133443\alignment_workflow.py:114: item.timestamp_quality == "callback"
+backup_pr2_20261127_133443\alignment_workflow.py:375: if getattr(frame_metadata, "timestamp_quality", "untrusted") != "callback":
+backup_pr2_20261127_133443\alignment_workflow.py:401: timestamp_quality=frame_metadata.timestamp_quality,
+backup_pr2_20261127_133443\alignment_workflow.py:482: item.timestamp_quality != "callback" or not item.clock_sync_verified
+backup_pr2_20261127_133443\alignment_workflow.py:498: "timestamp_source": "directshow_sample_callback_qpc",
+backup_pr2_20261127_133443\alignment_workflow.py:501: "exposure_midpoint_verified": False,
+backup_pr2_20261127_133443\engine.py:948: timing_quality = getattr(frame_metadata, "timestamp_quality", "untrusted")
+backup_pr2_20261127_133443\engine.py:1138: or timing_evidence.get("exposure_midpoint_verified") is not True
+backup_pr2_20261127_133443\engine.py:1147: "SampleCB callback timestamp or synthetic evidence is insufficient."
+backup_pr2_20261127_133443\engine.py:1174: "QPC timestamp is sampled in DirectShow SampleCB. This verifies "
+backup_test_timing_fixtures_20261127_134142\test_engine_location.py:145: timestamp_quality="callback",
+backup_test_timing_fixtures_20261127_134142\test_imu_alignment_workflow_safety.py:182: timestamp_quality="callback", clock_sync_verified=True,
+backup_test_timing_fixtures_20261127_134142\test_imu_alignment_workflow_safety.py:207: timestamp_quality="callback", clock_sync_verified=True,
+backup_test_timing_fixtures_20261127_134142\test_imu_alignment_workflow_safety.py:238: "timestamp_source": "directshow_sample_callback_qpc",
+backup_test_timing_fixtures_20261127_134142\test_imu_alignment_workflow_safety.py:240: "exposure_midpoint_verified": False,
+backup_test_timing_fixtures_20261127_134142\test_imu_alignment_workflow_safety.py:267: "timestamp_source": "directshow_sample_callback_qpc",
+backup_test_timing_fixtures_20261127_134142\test_imu_alignment_workflow_safety.py:269: "exposure_midpoint_verified": False,
+backup_test_timing_fixtures_20261127_134142\test_imu_alignment_workflow_synthetic.py:193: timestamp_quality="callback",
+deliverable_pr2\alignment_workflow.py:41: timestamp_quality: str = "untrusted"
+deliverable_pr2\alignment_workflow.py:44: timestamp_source: str = "untrusted"
+deliverable_pr2\alignment_workflow.py:45: exposure_midpoint_verified: bool = False
+deliverable_pr2\alignment_workflow.py:75: A DirectShow SampleCB/QPC callback timestamp establishes a host clock
+deliverable_pr2\alignment_workflow.py:85: getattr(item, "timestamp_quality", "untrusted") == "exposure_midpoint"
+deliverable_pr2\alignment_workflow.py:87: and getattr(item, "exposure_midpoint_verified", False) is True
+deliverable_pr2\alignment_workflow.py:129: item.timestamp_quality == "callback"
+deliverable_pr2\alignment_workflow.py:139: item.timestamp_quality == "callback"
+deliverable_pr2\alignment_workflow.py:429: timestamp_quality=frame_metadata.timestamp_quality,
+deliverable_pr2\alignment_workflow.py:432: timestamp_source=str(getattr(frame_metadata, "timestamp_source", "untrusted")),
+
+Additional matches omitted: 120
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123> $root = "C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1"
+PS C:\Users\18123> $py = "$root\.venv\Scripts\python.exe"
+PS C:\Users\18123>
+PS C:\Users\18123> @'
+>> import os, re
+>> from pathlib import Path
+>>
+>> root = Path(r"C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1")
+>>
+>> skip = {
+>>     ".venv", ".git", "node_modules", "build", "dist",
+>>     "__pycache__", ".pytest_cache", ".mypy_cache",
+>>     "tests", "test"
+>> }
+>> extensions = {".py", ".c", ".cc", ".cpp", ".h", ".hpp", ".cs"}
+>>
+>> native_pattern = re.compile(
+>>     r"SampleCB|BufferCB|QueryPerformanceCounter|"
+>>     r"IMediaSample|GetTime\(|GetCurrentPosition|"
+>>     r"REFERENCE_TIME|LONGLONG",
+>>     re.I
+>> )
+>> metadata_pattern = re.compile(
+>>     r"directshow_sample_callback_qpc|"
+>>     r"timestamp_source|timestamp_quality|"
+>>     r"exposure_midpoint_verified|"
+>>     r"exposure_midpoint|timing_uncertainty_s",
+>>     re.I
+>> )
+>>
+>> native = []
+>> metadata = []
+>>
+>> for folder, dirs, names in os.walk(root):
+>>     dirs[:] = [
+>>         d for d in dirs
+>>         if d.lower() not in skip
+>>         and not d.lower().startswith("backup")
+>>         and d.lower() != "deliverable_pr2"
+>>     ]
+>>
+>>     for name in names:
+>>         path = Path(folder) / name
+>>         if path.suffix.lower() not in extensions:
+>>             continue
+>>
+>>         rel = path.relative_to(root)
+>>         try:
+>>             lines = path.read_text(
+>>                 encoding="utf-8-sig", errors="replace"
+>>             ).splitlines()
+>>         except OSError:
+>>             continue
