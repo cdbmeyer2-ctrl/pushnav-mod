@@ -1,0 +1,2281 @@
+Windows PowerShell 5.1
+Copyright (C) Microsoft Corporation. All rights reserved.
+
+PS C:\Users\18123> Test-NetConnection 127.0.0.1 -Port 8765
+
+
+ComputerName     : 127.0.0.1
+RemoteAddress    : 127.0.0.1
+RemotePort       : 8765
+InterfaceAlias   : Loopback Pseudo-Interface 1
+SourceAddress    : 127.0.0.1
+TcpTestSucceeded : True
+
+
+
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123> $root = (Get-Location).Path
+PS C:\Users\18123>
+PS C:\Users\18123> Write-Host "`n=== CELESTIAL POINTING ==="
+
+=== CELESTIAL POINTING ===
+PS C:\Users\18123> Get-ChildItem "$root\python\evf" -Recurse -File -Include *.py |
+>>   Select-String -Pattern "Celestial pointing|CELESTIAL PROPAGATION LOCKED|Waiting for plate solve" |
+>>   Select-Object -First 30
+Get-ChildItem : Cannot find path 'C:\Users\18123\python\evf' because it does not exist.
+At line:1 char:1
++ Get-ChildItem "$root\python\evf" -Recurse -File -Include *.py |
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\Users\18123\python\evf:String) [Get-ChildItem], ItemNotFoundExceptio
+   n
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetChildItemCommand
+
+PS C:\Users\18123>
+PS C:\Users\18123> Write-Host "`n=== FRONTEND CAMERA COMPONENTS ==="
+
+=== FRONTEND CAMERA COMPONENTS ===
+PS C:\Users\18123> Get-ChildItem "$root\web\src" -Recurse -File -Include *.tsx,*.ts |
+>>   Select-String -Pattern "videoRef|<video|camera stream|CameraStream|MJPEG|mjpeg|snapshot" |
+>>   Select-Object -First 50
+Get-ChildItem : Cannot find path 'C:\Users\18123\web\src' because it does not exist.
+At line:1 char:1
++ Get-ChildItem "$root\web\src" -Recurse -File -Include *.tsx,*.ts |
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\Users\18123\web\src:String) [Get-ChildItem], ItemNotFoundException
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetChildItemCommand
+
+PS C:\Users\18123>
+PS C:\Users\18123> Write-Host "`n=== APP TAB LAYOUT ==="
+
+=== APP TAB LAYOUT ===
+PS C:\Users\18123> Get-Content "$root\web\src\App.tsx"
+Get-Content : Cannot find path 'C:\Users\18123\web\src\App.tsx' because it does not exist.
+At line:1 char:1
++ Get-Content "$root\web\src\App.tsx"
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\Users\18123\web\src\App.tsx:String) [Get-Content], ItemNotFoundExcep
+   tion
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetContentCommand
+
+PS C:\Users\18123>
+PS C:\Users\18123> Write-Host "`n=== NAVIGATION COMPONENTS ==="
+
+=== NAVIGATION COMPONENTS ===
+PS C:\Users\18123> Get-ChildItem "$root\web\src\components" -File |
+>>   Select-Object Name
+Get-ChildItem : Cannot find path 'C:\Users\18123\web\src\components' because it does not exist.
+At line:1 char:1
++ Get-ChildItem "$root\web\src\components" -File |
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\Users\18123\web\src\components:String) [Get-ChildItem], ItemNotFound
+   Exception
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetChildItemCommand
+
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123>
+PS C:\Users\18123> $root = "C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1"
+PS C:\Users\18123>
+PS C:\Users\18123> Set-Location $root
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1>
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> Write-Host "`n=== CELESTIAL POINTING ==="
+
+=== CELESTIAL POINTING ===
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> Get-ChildItem "$root\python\evf" -Recurse -File -Include *.py |
+>>   Select-String -Pattern "Celestial pointing|CELESTIAL PROPAGATION LOCKED|Waiting for plate solve" |
+>>   Select-Object -First 30
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1>
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> Write-Host "`n=== FRONTEND CAMERA COMPONENTS ==="
+
+=== FRONTEND CAMERA COMPONENTS ===
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> Get-ChildItem "$root\web\src" -Recurse -File -Include *.tsx,*.ts |
+>>   Select-String -Pattern "videoRef|<video|camera stream|CameraStream|MJPEG|mjpeg|snapshot" |
+>>   Select-Object -First 50
+
+web\src\components\AlignmentVideo.tsx:41:            <video
+
+
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1>
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> Write-Host "`n=== APP TAB LAYOUT ==="
+
+=== APP TAB LAYOUT ===
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> Get-Content "$root\web\src\App.tsx"
+import { useEffect, useState } from "react";
+import { useEngineState } from "@/hooks/useEngineState";
+import { useView } from "@/hooks/useView";
+import { LiveView } from "@/components/live-view/LiveView";
+import { CameraControls } from "@/components/controls/CameraControls";
+import { Wizard } from "@/components/wizard/Wizard";
+import { Settings } from "@/components/settings/Settings";
+import { Connectivity } from "@/components/settings/Connectivity";
+import { ImuStatus } from "@/components/ImuStatus";
+import { AlignmentVideo } from "@/components/AlignmentVideo";
+import { Splash } from "@/components/splash/Splash";
+import { StateHeader } from "@/components/StateHeader";
+import { StepIndicator } from "@/components/StepIndicator";
+import { DebugPanel } from "@/components/debug/DebugPanel";
+import { WhatToSee } from "@/components/catalog/WhatToSee";
+
+function useLocalStorageBool(key: string, defaultValue: boolean) {
+  const [v, setV] = useState<boolean>(() => {
+    const saved = localStorage.getItem(key);
+    return saved === null ? defaultValue : saved === "true";
+  });
+  useEffect(() => {
+    localStorage.setItem(key, String(v));
+  }, [key, v]);
+  return [v, setV] as const;
+}
+
+export default function App() {
+  const state = useEngineState();
+  const [showStars, setShowStars] = useLocalStorageBool("pushnav.show_stars", false);
+  const [view, setView] = useView();
+
+  return (
+    <>
+      <Splash state={state} />
+      {state && (
+        <div className="bg-background text-foreground min-h-screen">
+          <section
+            className={
+              view === "catalog"
+                ? "min-h-screen lg:h-screen lg:overflow-hidden flex flex-col"
+                : "min-h-screen flex flex-col"
+            }
+          >
+            <div className="max-w-5xl mx-auto px-2 pt-2 w-full shrink-0">
+              <StateHeader state={state} view={view} onViewChange={setView} />
+            </div>
+
+            {view === "navigation" ? (
+              <div className="grid md:grid-cols-3 gap-2 max-w-5xl mx-auto px-2 pt-3 pb-2 items-stretch w-full flex-1">
+                <div className="md:col-span-2 flex flex-col gap-2">
+                  <LiveView state={state} showStars={showStars} />
+                  <StepIndicator state={state} />
+                  <div className="flex-1 flex flex-col [&>*]:flex-1">
+                    <Wizard state={state} />
+                  </div>
+                </div>
+                <div className="flex flex-col gap-2">
+                  <CameraControls controls={state.controls} />
+                  <Connectivity state={state} />
+                  <Settings
+                    state={state}
+                    showStars={showStars}
+                    setShowStars={setShowStars}
+                    className="flex-1"
+                  />
+                </div>
+              </div>
+            ) : view === "catalog" ? (
+              <div className="max-w-5xl mx-auto px-2 pt-3 pb-2 w-full flex-1 min-h-0">
+                <WhatToSee
+                  state={state}
+                  onSwitchToNavigation={() => setView("navigation")}
+                />
+              </div>
+            ) : (
+              <div className="max-w-5xl mx-auto px-2 pt-3 pb-6 w-full flex-1">
+                <div className="grid lg:grid-cols-2 gap-3 items-start">
+                  <ImuStatus state={state} />
+                  <AlignmentVideo />
+                </div>
+              </div>
+            )}
+          </section>
+
+          {state.dev_mode && (
+            <section className="max-w-5xl mx-auto px-2 pb-2 w-full">
+              <DebugPanel state={state} />
+            </section>
+          )}
+        </div>
+      )}
+    </>
+  );
+}
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1>
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> Write-Host "`n=== NAVIGATION COMPONENTS ==="
+
+=== NAVIGATION COMPONENTS ===
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> Get-ChildItem "$root\web\src\components" -File |
+>>   Select-Object Name
+
+Name
+----
+ActivityDot.tsx
+AlignmentVideo.tsx
+ImuStatus.test.tsx
+ImuStatus.tsx
+ImuStatus.tsx.bak-20261127-222456
+ImuStatus.tsx.before_raw_diagnostics
+ImuStatus.tsx.pre_imu_alignment.bak
+ImuStatus.tsx.repair-20261127-222531
+RetryCameraButton.tsx
+StateHeader.tsx
+StepIndicator.tsx
+TabSwitch.tsx
+
+
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> Write-Host "`n=== LIVE CAMERA IMPLEMENTATION ==="
+
+=== LIVE CAMERA IMPLEMENTATION ===
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> Get-ChildItem "$root\web\src\components\live-view" -File |
+>>   Select-Object Name
+
+Name
+----
+AxesOverlay.tsx
+LiveView.tsx
+LocationOverlay.tsx
+NavOverlay.tsx
+StarOverlay.tsx
+SyncCandidatesOverlay.tsx
+
+
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1>
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> Get-ChildItem "$root\web\src\components\live-view" -Recurse -File -Include *.tsx,*.ts |
+>>   ForEach-Object { "`n--- $($_.FullName) ---"; Get-Content $_.FullName }
+
+--- C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\web\src\components\live-view\SkyDome\constants.ts ---
+// drei's <Html> defaults to zIndexRange [16777271, 0], which puts the labels
+// above the dialogs' z-50 overlay. Keep them in a small range below it.
+export const LABEL_Z_INDEX_RANGE: [number, number] = [10, 0];
+
+--- C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\web\src\components\live-view\SkyDome\HemisphereGrid.tsx ---
+import { useMemo } from "react";
+import * as THREE from "three";
+import { Html, Line } from "@react-three/drei";
+import { LABEL_Z_INDEX_RANGE } from "./constants";
+import type { ThemeColors } from "./types";
+
+const RADIUS = 2;
+const ALTITUDE_STEPS = [15, 30, 45, 60, 75];
+const AZIMUTH_DIRECTIONS = [
+  { az: 0, label: "N" },
+  { az: 22.5, label: "" },
+  { az: 45, label: "NE" },
+  { az: 67.5, label: "" },
+  { az: 90, label: "E" },
+  { az: 112.5, label: "" },
+  { az: 135, label: "SE" },
+  { az: 157.5, label: "" },
+  { az: 180, label: "S" },
+  { az: 202.5, label: "" },
+  { az: 225, label: "SW" },
+  { az: 247.5, label: "" },
+  { az: 270, label: "W" },
+  { az: 292.5, label: "" },
+  { az: 315, label: "NW" },
+  { az: 337.5, label: "" },
+];
+
+function altAzTo3D(altDeg: number, azDeg: number, radius: number) {
+  const alt = altDeg * (Math.PI / 180);
+  const az = -azDeg * (Math.PI / 180);
+  return new THREE.Vector3(
+    radius * Math.cos(alt) * Math.sin(az),
+    radius * Math.sin(alt),
+    radius * Math.cos(alt) * Math.cos(az),
+  );
+}
+
+function createAltitudeCircle(altDeg: number, radius: number): THREE.Vector3[] {
+  const points: THREE.Vector3[] = [];
+  const segments = 64;
+  for (let i = 0; i <= segments; i++) {
+    const azDeg = (i / segments) * 360;
+    points.push(altAzTo3D(altDeg, azDeg, radius));
+  }
+  return points;
+}
+
+function createAzimuthLine(azDeg: number, radius: number): THREE.Vector3[] {
+  const points: THREE.Vector3[] = [];
+  const segments = 16;
+  for (let i = 0; i <= segments; i++) {
+    const altDeg = (i / segments) * 90;
+    points.push(altAzTo3D(altDeg, azDeg, radius));
+  }
+  return points;
+}
+
+const LABEL_STYLE: React.CSSProperties = {
+  fontSize: 11,
+  lineHeight: 1,
+  whiteSpace: "nowrap",
+  pointerEvents: "none",
+  userSelect: "none",
+  textShadow: "0 0 4px rgba(0,0,0,0.8)",
+};
+
+export function HemisphereGrid({ colors }: { colors: ThemeColors }) {
+  const altitudeCircles = useMemo(
+    () => ALTITUDE_STEPS.map((alt) => createAltitudeCircle(alt, RADIUS)),
+    [],
+  );
+  const azimuthLines = useMemo(
+    () => AZIMUTH_DIRECTIONS.map((dir) => createAzimuthLine(dir.az, RADIUS)),
+    [],
+  );
+  const horizonCircle = useMemo(() => createAltitudeCircle(0, RADIUS), []);
+
+  return (
+    <group>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}>
+        <circleGeometry args={[RADIUS, 64]} />
+        <meshBasicMaterial color={colors.ground} transparent opacity={0.25} side={2} />
+      </mesh>
+
+      <Line
+        points={horizonCircle}
+        color={colors.horizon}
+        lineWidth={1}
+        transparent
+        opacity={0.5}
+      />
+
+      {altitudeCircles.map((points, i) => (
+        <Line
+          key={`alt-${ALTITUDE_STEPS[i]}`}
+          points={points}
+          color={colors.gridLines}
+          lineWidth={1}
+          transparent
+          opacity={0.35}
+        />
+      ))}
+
+      {azimuthLines.map((points, i) => (
+        <Line
+          key={`az-${AZIMUTH_DIRECTIONS[i].az}`}
+          points={points}
+          color={colors.gridLines}
+          lineWidth={1}
+          transparent
+          opacity={0.35}
+        />
+      ))}
+
+      {AZIMUTH_DIRECTIONS.filter((d) => d.label !== "").map((dir) => {
+        const pos = altAzTo3D(0, dir.az, RADIUS + 0.2);
+        return (
+          <Html
+            key={`label-${dir.label}`}
+            position={[pos.x, 0.02, pos.z]}
+            center
+            pointerEvents="none"
+            zIndexRange={LABEL_Z_INDEX_RANGE}
+          >
+            <div style={{ ...LABEL_STYLE, color: colors.gridLabels }}>
+              {dir.label}
+            </div>
+          </Html>
+        );
+      })}
+
+      <Html
+        position={[0, RADIUS + 0.15, 0]}
+        center
+        pointerEvents="none"
+        zIndexRange={LABEL_Z_INDEX_RANGE}
+      >
+        <div style={{ ...LABEL_STYLE, color: colors.gridLabels }}>Z</div>
+      </Html>
+    </group>
+  );
+}
+
+--- C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\web\src\components\live-view\SkyDome\index.ts ---
+export { SkyDome } from "./SkyDome";
+
+--- C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\web\src\components\live-view\SkyDome\Marker.tsx ---
+import * as THREE from "three";
+import { Html } from "@react-three/drei";
+import { LABEL_Z_INDEX_RANGE } from "./constants";
+
+const RADIUS = 2;
+
+function altAzTo3D(altDeg: number, azDeg: number, radius: number) {
+  const alt = altDeg * (Math.PI / 180);
+  const az = -azDeg * (Math.PI / 180);
+  return new THREE.Vector3(
+    radius * Math.cos(alt) * Math.sin(az),
+    radius * Math.sin(alt),
+    radius * Math.cos(alt) * Math.cos(az),
+  );
+}
+
+interface MarkerProps {
+  altDeg: number;
+  azDeg: number;
+  color: string;
+  label?: string;
+  size?: number;
+}
+
+export function Marker({ altDeg, azDeg, color, label, size = 0.06 }: MarkerProps) {
+  if (altDeg < 0) return null;
+  const pos = altAzTo3D(altDeg, azDeg, RADIUS);
+
+  return (
+    <group position={[pos.x, pos.y, pos.z]}>
+      <mesh>
+        <sphereGeometry args={[size, 16, 16]} />
+        <meshBasicMaterial color={color} />
+      </mesh>
+      {label && (
+        <Html
+          position={[0, size + 0.05, 0]}
+          center
+          pointerEvents="none"
+          zIndexRange={LABEL_Z_INDEX_RANGE}
+        >
+          <div
+            style={{
+              color,
+              fontSize: 11,
+              lineHeight: 1,
+              whiteSpace: "nowrap",
+              pointerEvents: "none",
+              transform: "translateY(-100%)",
+              textShadow: "0 0 4px rgba(0,0,0,0.8)",
+            }}
+          >
+            {label}
+          </div>
+        </Html>
+      )}
+    </group>
+  );
+}
+
+--- C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\web\src\components\live-view\SkyDome\SkyDome.tsx ---
+import { Suspense } from "react";
+import { Canvas } from "@react-three/fiber";
+import { altAzFromRaDec } from "@/lib/astronomy";
+import { useThemeColors } from "./useThemeColors";
+import { SkyDomeCanvas } from "./SkyDomeCanvas";
+
+interface Props {
+  pointingRaDeg: number | null;
+  pointingDecDeg: number | null;
+  targetRaDeg: number | null;
+  targetDecDeg: number | null;
+  targetLabel?: string | null;
+  latDeg: number | null;
+  lonDeg: number | null;
+  className?: string;
+}
+
+export function SkyDome({
+  pointingRaDeg,
+  pointingDecDeg,
+  targetRaDeg,
+  targetDecDeg,
+  targetLabel,
+  latDeg,
+  lonDeg,
+  className,
+}: Props) {
+  const colors = useThemeColors();
+  const hasLocation = latDeg !== null && lonDeg !== null;
+  const now = new Date();
+
+  const pointing =
+    hasLocation && pointingRaDeg !== null && pointingDecDeg !== null
+      ? altAzFromRaDec({
+          raHours: pointingRaDeg / 15,
+          decDeg: pointingDecDeg,
+          latDeg: latDeg!,
+          lonDeg: lonDeg!,
+          date: now,
+        })
+      : null;
+
+  const target =
+    hasLocation && targetRaDeg !== null && targetDecDeg !== null
+      ? altAzFromRaDec({
+          raHours: targetRaDeg / 15,
+          decDeg: targetDecDeg,
+          latDeg: latDeg!,
+          lonDeg: lonDeg!,
+          date: now,
+        })
+      : null;
+
+  const targetBelowHorizon = target !== null && target.altDeg < 0;
+
+  return (
+    <div
+      className={
+        "relative w-full h-full min-h-[200px] rounded-md overflow-hidden border border-border/40 "
+        + (className ?? "")
+      }
+    >
+      <Canvas
+        camera={{ position: [4, 2.5, 4], fov: 50, near: 0.1, far: 100 }}
+        style={{ background: "transparent" }}
+      >
+        <Suspense fallback={null}>
+          <SkyDomeCanvas
+            pointing={pointing}
+            target={
+              target && !targetBelowHorizon
+                ? { ...target, label: targetLabel ?? undefined }
+                : null
+            }
+            colors={colors}
+          />
+        </Suspense>
+      </Canvas>
+
+      {!hasLocation && (
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+          <div className="text-[11px] text-muted-foreground bg-background/70 px-2 py-1 rounded">
+            Location info required
+          </div>
+        </div>
+      )}
+
+      {hasLocation && targetBelowHorizon && (
+        <div className="absolute top-2 left-1/2 -translate-x-1/2 pointer-events-none">
+          <div className="text-[11px] text-muted-foreground bg-background/70 px-2 py-1 rounded">
+            Target below horizon
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+--- C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx ---
+import { useMemo } from "react";
+import * as THREE from "three";
+import { Edges, Line, OrbitControls } from "@react-three/drei";
+import { HemisphereGrid } from "./HemisphereGrid";
+import { Marker } from "./Marker";
+import type { ThemeColors } from "./types";
+
+const RADIUS = 2;
+const SCOPE_LENGTH = RADIUS * 0.3;
+const SCOPE_RADIUS = 0.1;
+
+function altAzTo3D(altDeg: number, azDeg: number, radius = RADIUS) {
+  const alt = altDeg * (Math.PI / 180);
+  const az = -azDeg * (Math.PI / 180);
+  return new THREE.Vector3(
+    radius * Math.cos(alt) * Math.sin(az),
+    radius * Math.sin(alt),
+    radius * Math.cos(alt) * Math.cos(az),
+  );
+}
+
+interface Pos {
+  altDeg: number;
+  azDeg: number;
+}
+
+interface Props {
+  pointing: Pos | null;
+  target: (Pos & { label?: string }) | null;
+  colors: ThemeColors;
+}
+
+function Telescope({ direction, color }: { direction: THREE.Vector3; color: string }) {
+  // Cylinder is built along the local Y axis by default; rotate so Y aligns
+  // with the pointing direction, then translate to sit between origin and
+  // SCOPE_LENGTH along that direction.
+  const { position, quaternion } = useMemo(() => {
+    const dir = direction.clone().normalize();
+    const center = dir.clone().multiplyScalar(SCOPE_LENGTH / 2);
+    const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+    return { position: center, quaternion: q };
+  }, [direction]);
+
+  return (
+    <mesh position={position} quaternion={quaternion}>
+      <cylinderGeometry args={[SCOPE_RADIUS, SCOPE_RADIUS, SCOPE_LENGTH, 16]} />
+      <meshBasicMaterial color={color} transparent opacity={0.25} />
+      <Edges threshold={30} color={color} />
+    </mesh>
+  );
+}
+
+export function SkyDomeCanvas({ pointing, target, colors }: Props) {
+  const pointingVec =
+    pointing && pointing.altDeg >= 0
+      ? altAzTo3D(pointing.altDeg, pointing.azDeg)
+      : null;
+  const targetVec =
+    target && target.altDeg >= 0
+      ? altAzTo3D(target.altDeg, target.azDeg)
+      : null;
+
+  return (
+    <>
+      <OrbitControls
+        enableZoom={true}
+        enablePan={false}
+        minDistance={3.5}
+        maxDistance={8}
+        minPolarAngle={0}
+        maxPolarAngle={Math.PI / 2}
+        rotateSpeed={0.5}
+      />
+      <ambientLight intensity={0.5} />
+      <HemisphereGrid colors={colors} />
+
+      {targetVec && (
+        <Line
+          points={[[0, 0, 0], [targetVec.x, targetVec.y, targetVec.z]]}
+          color={colors.line}
+          lineWidth={1.5}
+          dashed
+          dashSize={0.1}
+          gapSize={0.06}
+        />
+      )}
+      {pointingVec && (
+        <>
+          <Line
+            points={[[0, 0, 0], [pointingVec.x, pointingVec.y, pointingVec.z]]}
+            color={colors.line}
+            lineWidth={1.5}
+          />
+          <Telescope direction={pointingVec} color={colors.line} />
+        </>
+      )}
+
+      {pointing && (
+        <Marker
+          altDeg={pointing.altDeg}
+          azDeg={pointing.azDeg}
+          color={colors.pointing}
+          size={0.03}
+        />
+      )}
+      {target && (
+        <Marker
+          altDeg={target.altDeg}
+          azDeg={target.azDeg}
+          color={colors.target}
+          label={target.label}
+          size={0.04}
+        />
+      )}
+    </>
+  );
+}
+
+--- C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\web\src\components\live-view\SkyDome\types.ts ---
+export interface SkyMarker {
+  altDeg: number;
+  azDeg: number;
+  color: string;
+  label?: string;
+  size?: number;
+}
+
+export interface ThemeColors {
+  gridLines: string;
+  gridLabels: string;
+  horizon: string;
+  ground: string;
+  pointing: string;
+  target: string;
+  line: string;
+}
+
+--- C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\web\src\components\live-view\SkyDome\useThemeColors.ts ---
+import { useEffect, useState } from "react";
+import type { ThemeColors } from "./types";
+
+function oklchToHex(l: number, c: number, h: number): string {
+  const hRad = (h * Math.PI) / 180;
+  const a = c * Math.cos(hRad);
+  const b = c * Math.sin(hRad);
+
+  const l_ = l + 0.3963377774 * a + 0.2158037573 * b;
+  const m_ = l - 0.1055613458 * a - 0.0638541728 * b;
+  const s_ = l - 0.0894841775 * a - 1.291485548 * b;
+
+  const lCubed = l_ * l_ * l_;
+  const mCubed = m_ * m_ * m_;
+  const sCubed = s_ * s_ * s_;
+
+  let r = +4.0767416621 * lCubed - 3.3077115913 * mCubed + 0.2309699292 * sCubed;
+  let g = -1.2684380046 * lCubed + 2.6097574011 * mCubed - 0.3413193965 * sCubed;
+  let bVal = -0.0041960863 * lCubed - 0.7034186147 * mCubed + 1.707614701 * sCubed;
+
+  r = Math.max(0, Math.min(1, r));
+  g = Math.max(0, Math.min(1, g));
+  bVal = Math.max(0, Math.min(1, bVal));
+
+  const toSrgb = (x: number) => {
+    const val = x <= 0.0031308 ? 12.92 * x : 1.055 * Math.pow(x, 1 / 2.4) - 0.055;
+    return Math.round(Math.max(0, Math.min(255, val * 255)));
+  };
+
+  const rr = toSrgb(r).toString(16).padStart(2, "0");
+  const gg = toSrgb(g).toString(16).padStart(2, "0");
+  const bb = toSrgb(bVal).toString(16).padStart(2, "0");
+
+  return `#${rr}${gg}${bb}`;
+}
+
+function parseOklch(colorStr: string): { l: number; c: number; h: number } | null {
+  const match = colorStr.match(/oklch\(([\d.]+)\s+([\d.]+)\s+([\d.]+)/);
+  if (match) {
+    return {
+      l: parseFloat(match[1]),
+      c: parseFloat(match[2]),
+      h: parseFloat(match[3]),
+    };
+  }
+  return null;
+}
+
+function getCssColorAsHex(varName: string): string {
+  if (typeof document === "undefined") return "#888888";
+
+  const temp = document.createElement("div");
+  temp.style.color = `var(${varName})`;
+  temp.style.display = "none";
+  document.body.appendChild(temp);
+  const computedColor = getComputedStyle(temp).color;
+  document.body.removeChild(temp);
+
+  const oklch = parseOklch(computedColor);
+  if (oklch) return oklchToHex(oklch.l, oklch.c, oklch.h);
+
+  const rgbMatch = computedColor.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+  if (rgbMatch) {
+    const r = parseInt(rgbMatch[1]).toString(16).padStart(2, "0");
+    const g = parseInt(rgbMatch[2]).toString(16).padStart(2, "0");
+    const b = parseInt(rgbMatch[3]).toString(16).padStart(2, "0");
+    return `#${r}${g}${b}`;
+  }
+
+  return "#888888";
+}
+
+const DEFAULTS: ThemeColors = {
+  gridLines: "#5a1a1a",
+  gridLabels: "#a83a3a",
+  horizon: "#a83a3a",
+  ground: "#3a1010",
+  pointing: "#ffd460",
+  target: "#fef0f0",
+  line: "#a83a3a",
+};
+
+export function useThemeColors(): ThemeColors {
+  const [colors, setColors] = useState<ThemeColors>(DEFAULTS);
+
+  useEffect(() => {
+    function read(): ThemeColors {
+      const mutedForeground = getCssColorAsHex("--muted-foreground");
+      const foreground = getCssColorAsHex("--foreground");
+      const accent = getCssColorAsHex("--accent");
+      const primaryForeground = getCssColorAsHex("--primary-foreground");
+      return {
+        gridLines: mutedForeground,
+        gridLabels: foreground,
+        horizon: foreground,
+        ground: accent,
+        // Bright yellow-ish for the current-pointing marker so it's
+        // distinguishable from the red dome / target on the red palette.
+        pointing: "#ffd460",
+        // Cream/pale for the target â€” high contrast against the red dome.
+        target: primaryForeground,
+        line: foreground,
+      };
+    }
+
+    setColors(read());
+
+    const observer = new MutationObserver(() => setColors(read()));
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+    return () => observer.disconnect();
+  }, []);
+
+  return colors;
+}
+
+--- C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\web\src\components\live-view\AxesOverlay.tsx ---
+import type { EnginePayload } from "@/lib/types";
+
+interface Props {
+  state: EnginePayload;
+}
+
+/**
+ * Coordinate cross axes through the sync-offset origin, rotated by
+ * finder_rotation. Mirrors the DPG _draw_coordinate_axes function in
+ * window.py (1227-1300).
+ */
+export function AxesOverlay({ state }: Props) {
+  if (!["CALIBRATE", "WARMING_UP", "TRACKING"].includes(state.state)) return null;
+  if (!state.pointing.valid) return null;
+  if (state.failures >= 3) return null;
+
+  const cx = state.origin_x;
+  const cy = state.origin_y;
+  const phi = (state.finder_rotation * Math.PI) / 180;
+  const upDx = Math.sin(phi);
+  const upDy = -Math.cos(phi);
+  const rightDx = Math.cos(phi);
+  const rightDy = Math.sin(phi);
+
+  const halfDiag = Math.sqrt(state.image_w ** 2 + state.image_h ** 2) / 2;
+  const labelDist = 200;
+
+  // SVG (CW) rotation needed so each label's baseline runs along the axis
+  // it sits on. UP/DOWN sit on the mount-right axis at angle finder_rotation;
+  // RIGHT/LEFT sit on the mount-up axis (perpendicular, finder_rotation - 90).
+  // Normalised so letters never end up upside-down: when the raw rotation
+  // would land in (90Â°, 270Â°), flip by 180Â° â€” the axis line is symmetric so
+  // reading it the other way is fine, but the text needs to stay right-side up.
+  const readable = (deg: number): number => {
+    const r = ((deg % 360) + 360) % 360;
+    return r > 90 && r < 270 ? (r + 180) % 360 : r;
+  };
+  const upDownRot = readable(state.finder_rotation);
+  const leftRightRot = readable(state.finder_rotation - 90);
+  const labels = [
+    { text: "UP",    x: cx - rightDx * labelDist, y: cy - rightDy * labelDist, rot: upDownRot },
+    { text: "DOWN",  x: cx + rightDx * labelDist, y: cy + rightDy * labelDist, rot: upDownRot },
+    { text: "RIGHT", x: cx + upDx * labelDist,    y: cy + upDy * labelDist,    rot: leftRightRot },
+    { text: "LEFT",  x: cx - upDx * labelDist,    y: cy - upDy * labelDist,    rot: leftRightRot },
+  ];
+
+  return (
+    <g stroke="rgba(180, 35, 35, 0.95)" fill="rgba(255, 70, 70, 0.86)">
+      {/* Cross axis 1 (mount-up direction) â€” solid, darker so it's not
+          confused with the marching-ants nav line. */}
+      <line
+        x1={cx - rightDx * halfDiag} y1={cy - rightDy * halfDiag}
+        x2={cx + rightDx * halfDiag} y2={cy + rightDy * halfDiag}
+        strokeWidth={1}
+      />
+      {/* Cross axis 2 (mount-right direction) */}
+      <line
+        x1={cx - upDx * halfDiag} y1={cy - upDy * halfDiag}
+        x2={cx + upDx * halfDiag} y2={cy + upDy * halfDiag}
+        strokeWidth={1}
+      />
+      {labels.map((l) => (
+        <text
+          key={l.text}
+          x={l.x}
+          y={l.y}
+          transform={`rotate(${l.rot} ${l.x} ${l.y})`}
+          textAnchor="middle"
+          dominantBaseline="middle"
+          fontSize={24}
+          fontWeight="bold"
+        >
+          {l.text}
+        </text>
+      ))}
+    </g>
+  );
+}
+
+--- C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\web\src\components\live-view\LiveView.tsx ---
+import type { EnginePayload } from "@/lib/types";
+import { StarOverlay } from "./StarOverlay";
+import { NavOverlay } from "./NavOverlay";
+import { SyncCandidatesOverlay } from "./SyncCandidatesOverlay";
+import { AxesOverlay } from "./AxesOverlay";
+import { LocationOverlay } from "./LocationOverlay";
+
+interface Props {
+  state: EnginePayload;
+  showStars: boolean;
+}
+
+const NO_STARS_STATES = ["CALIBRATE", "WARMING_UP", "TRACKING"];
+
+export function LiveView({ state, showStars }: Props) {
+  const { image_w, image_h } = state;
+  const noStars =
+    NO_STARS_STATES.includes(state.state) && state.failures >= 3;
+
+  return (
+    <div
+      className="relative bg-black w-full overflow-hidden rounded-xl border"
+      style={{ aspectRatio: `${image_w} / ${image_h}` }}
+    >
+      <img
+        src="/frame.mjpg"
+        alt="Live camera frame"
+        className="absolute inset-0 w-full h-full object-cover"
+      />
+      <svg
+        className="absolute inset-0 w-full h-full"
+        viewBox={`0 0 ${image_w} ${image_h}`}
+        preserveAspectRatio="xMidYMid slice"
+      >
+        <LocationOverlay state={state} />
+        {showStars && <StarOverlay state={state} />}
+        {!noStars && <AxesOverlay state={state} />}
+        {!noStars && <NavOverlay state={state} />}
+        {state.state === "SYNC_CONFIRM" && (
+          <SyncCandidatesOverlay state={state} />
+        )}
+      </svg>
+      {noStars && (
+        <div className="absolute top-4 left-1/2 -translate-x-1/2 bg-destructive text-destructive-foreground px-4 py-2 rounded font-semibold animate-pulse shadow-lg">
+          NO STARS â€” point at darker sky / clouds?
+        </div>
+      )}
+    </div>
+  );
+}
+
+--- C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\web\src\components\live-view\LocationOverlay.tsx ---
+import type { EnginePayload } from "@/lib/types";
+
+interface Props {
+  state: EnginePayload;
+}
+
+export function LocationOverlay({ state }: Props) {
+  const loc = state.stellarium?.location;
+  if (!loc) return null;
+  const line1 = loc.name && loc.country
+    ? `${loc.name}, ${loc.country}`
+    : (loc.name || "");
+  const line2 = loc.latitude !== undefined && loc.longitude !== undefined
+    ? `${loc.latitude.toFixed(4)}Â°, ${loc.longitude.toFixed(4)}Â°`
+    : "";
+  const lines = [line1, line2].filter(Boolean);
+  if (lines.length === 0) return null;
+  const lineH = 26;
+  const boxH = lines.length * lineH + 10;
+  return (
+    <g>
+      <rect
+        x={4}
+        y={4}
+        width={300}
+        height={boxH}
+        rx={4}
+        fill="rgba(0, 0, 0, 0.5)"
+      />
+      {lines.map((line, i) => (
+        <text
+          key={i}
+          x={12}
+          y={26 + i * lineH}
+          fill="rgba(255, 70, 70, 0.63)"
+          fontSize={20}
+          fontWeight="bold"
+        >
+          {line}
+        </text>
+      ))}
+    </g>
+  );
+}
+
+--- C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\web\src\components\live-view\NavOverlay.tsx ---
+import { useEffect, useState } from "react";
+import type { EnginePayload, NavData } from "@/lib/types";
+
+interface Props {
+  state: EnginePayload;
+}
+
+const LOCKED_THRESHOLD_DEG = 0.15;
+
+type Zone = "PUSH" | "CONVERGE" | "LOCKED";
+
+function pickZone(nav: NavData): Zone {
+  if (nav.in_fov && nav.separation_deg !== null && nav.separation_deg <= LOCKED_THRESHOLD_DEG) {
+    return "LOCKED";
+  }
+  if (nav.in_fov) return "CONVERGE";
+  return "PUSH";
+}
+
+function formatDist(sep: number | null): string {
+  if (sep === null) return "--";
+  if (sep >= 1.0) return `${sep.toFixed(1)}Â°`;
+  return `${(sep * 60).toFixed(1)}'`;
+}
+
+/** Rounded background rect under text. */
+function Pill({
+  x, y, text, color = "rgba(255, 70, 70, 0.78)", bg = "rgba(40, 5, 5, 0.55)",
+  fontSize = 22,
+}: { x: number; y: number; text: string; color?: string; bg?: string; fontSize?: number }) {
+  const w = text.length * (fontSize * 0.55) + 12;
+  const h = fontSize + 6;
+  return (
+    <g>
+      <rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx={4} fill={bg} />
+      <text x={x} y={y} textAnchor="middle" dominantBaseline="middle"
+            fontSize={fontSize} fontWeight="bold" fill={color}>
+        {text}
+      </text>
+    </g>
+  );
+}
+
+/** PUSH/CONVERGE reticle: ring + cross arms */
+function Reticle({
+  cx, cy, color, ringR, armOuter, armInner, strokeW,
+}: {
+  cx: number; cy: number; color: string;
+  ringR: number; armOuter: number; armInner: number; strokeW: number;
+}) {
+  return (
+    <g stroke={color} strokeWidth={strokeW} fill="none">
+      <circle cx={cx} cy={cy} r={ringR} />
+      <line x1={cx - armOuter} y1={cy} x2={cx - armInner} y2={cy} />
+      <line x1={cx + armInner} y1={cy} x2={cx + armOuter} y2={cy} />
+      <line x1={cx} y1={cy - armOuter} x2={cx} y2={cy - armInner} />
+      <line x1={cx} y1={cy + armInner} x2={cx} y2={cy + armOuter} />
+    </g>
+  );
+}
+
+/** Comet-style arrow: leading polygon at full opacity, fading ghosts trailing
+ * behind. angleDeg is clockwise from up (the polygon's tip points to (0,-22)
+ * in its local frame; +y in that frame is "behind" the tip). */
+function CometArrow({
+  cx, cy, angleDeg, color = "rgba(255, 100, 50, 1)",
+}: { cx: number; cy: number; angleDeg: number; color?: string }) {
+  const ghosts = [0, 1, 2, 3, 4];
+  return (
+    <g transform={`translate(${cx}, ${cy}) rotate(${angleDeg})`}>
+      {ghosts
+        .slice()
+        .reverse()
+        .map((i) => (
+          <g
+            key={i}
+            transform={`translate(0 ${i * 9})`}
+            style={{ opacity: 1 - i * 0.18 }}
+          >
+            <polygon
+              points="0,-22 -11,0 -3,0 -3,18 3,18 3,0 11,0"
+              fill={color}
+            />
+          </g>
+        ))}
+    </g>
+  );
+}
+
+export function NavOverlay({ state }: Props) {
+  const nav = state.nav;
+  const [, setTick] = useState(0);
+
+  useEffect(() => {
+    if (!nav?.active) return;
+    const id = setInterval(() => setTick((t) => (t + 1) % 1000), 50);
+    return () => clearInterval(id);
+  }, [nav?.active]);
+
+  if (!nav || !nav.active) return null;
+
+  const zone = pickZone(nav);
+  const ox = state.origin_x;
+  const oy = state.origin_y;
+
+  if (zone === "PUSH") {
+    if (nav.edge_x === null || nav.edge_y === null || nav.edge_angle_deg === null) {
+      return null;
+    }
+    const angleRad = (nav.edge_angle_deg * Math.PI) / 180;
+    // Arrow tip 68px inward from edge â€” same as DPG behavior
+    const tipX = nav.edge_x - Math.sin(angleRad) * 68;
+    const tipY = nav.edge_y + Math.cos(angleRad) * 68;
+    // Perpendicular to the push direction (eyepiece â†’ comet tip), used to
+    // place the distance label off to one side so it doesn't overlap the
+    // arrow body.
+    const dx = tipX - ox;
+    const dy = tipY - oy;
+    const len = Math.hypot(dx, dy) || 1;
+    const perpX = -dy / len;
+    const perpY = dx / len;
+    const labelOffset = 38;
+    const labelX = tipX + perpX * labelOffset;
+    const labelY = tipY + perpY * labelOffset;
+    return (
+      <g>
+        <Reticle cx={ox} cy={oy} color="rgba(120, 25, 25, 0.63)"
+                 ringR={12} armInner={4} armOuter={20} strokeW={1} />
+        {/* Guide line extends all the way to the frame edge, not just to
+            the comet tip â€” the comet sits on the line near the edge. */}
+        <line x1={ox} y1={oy} x2={nav.edge_x} y2={nav.edge_y}
+              stroke="rgba(255, 100, 50, 0.9)" strokeWidth={2}
+              strokeDasharray="8 6"
+              className="pushnav-marching-ants" />
+        <CometArrow cx={tipX} cy={tipY}
+                    angleDeg={nav.edge_angle_deg} />
+        <Pill x={labelX} y={labelY}
+              text={formatDist(nav.separation_deg)}
+              color="rgba(255, 100, 50, 1)" />
+      </g>
+    );
+  }
+
+  if (zone === "CONVERGE") {
+    if (nav.pixel_x === null || nav.pixel_y === null) return null;
+    const tx = nav.pixel_x;
+    const ty = nav.pixel_y;
+    // 0.15Â° lock-zone ring
+    const scale = state.image_w / (2 * Math.tan((state.fov_h_deg / 2) * (Math.PI / 180)));
+    const lockR = Math.tan(LOCKED_THRESHOLD_DEG * (Math.PI / 180)) * scale;
+    // Perpendicular unit vector for label placement (one of two possible â€”
+    // pick whichever, labels sit consistently on one side of the line).
+    // Rotated 90Â° CCW from direction-to-target in screen coords.
+    const dx = tx - ox;
+    const dy = ty - oy;
+    const len = Math.hypot(dx, dy) || 1;
+    const perpX = -dy / len;
+    const perpY = dx / len;
+    const distLabelOffset = 38;
+    const nameLabelOffset = 64;
+    const distLabelX = tx + perpX * distLabelOffset;
+    const distLabelY = ty + perpY * distLabelOffset;
+    const nameLabelX = tx + perpX * nameLabelOffset;
+    const nameLabelY = ty + perpY * nameLabelOffset;
+    return (
+      <g>
+        <Reticle cx={ox} cy={oy} color="rgba(200, 50, 50, 0.78)"
+                 ringR={14} armInner={5} armOuter={24} strokeW={2} />
+        <circle cx={ox} cy={oy} r={lockR}
+                stroke="rgba(200, 50, 50, 0.24)" strokeWidth={1} fill="none" />
+        <line x1={ox} y1={oy} x2={tx} y2={ty}
+              stroke="rgba(255, 70, 70, 0.78)" strokeWidth={1}
+              strokeDasharray="8 6"
+              className="pushnav-marching-ants" />
+        {/* Red circle marking the target's in-frame location. Outer <g>'s
+            translate animates so the marker glides smoothly between WS
+            updates. */}
+        <g
+          style={{
+            transform: `translate(${tx}px, ${ty}px)`,
+            transition: "transform 100ms linear",
+          }}
+        >
+          <circle cx={0} cy={0} r={18}
+                  stroke="rgba(255, 70, 70, 0.86)" strokeWidth={2} fill="none" />
+          <circle cx={0} cy={0} r={2}
+                  fill="rgba(255, 70, 70, 0.86)" />
+        </g>
+        <Pill x={distLabelX} y={distLabelY}
+              text={formatDist(nav.separation_deg)}
+              color="rgba(255, 70, 70, 0.86)" />
+        {nav.target_name && (
+          <Pill x={nameLabelX} y={nameLabelY} text={nav.target_name}
+                color="rgba(255, 70, 70, 0.86)" />
+        )}
+      </g>
+    );
+  }
+
+  // LOCKED â€” pulsing concentric rings + center dot + ON TARGET text
+  const t = performance.now() / 1000;
+  const pulse = 0.7 + 0.3 * (0.5 + 0.5 * Math.sin((t * 2 * Math.PI) / 1.2));
+  const alpha = pulse;
+  const color = `rgba(255, 120, 80, ${alpha.toFixed(3)})`;
+  return (
+    <g>
+      <circle cx={ox} cy={oy} r={20} stroke={color} strokeWidth={2} fill="none" />
+      <circle cx={ox} cy={oy} r={14} stroke={color} strokeWidth={3} fill="none" />
+      <circle cx={ox} cy={oy} r={8}  stroke={color} strokeWidth={2} fill="none" />
+      <circle cx={ox} cy={oy} r={4}  fill={color} />
+      {nav.target_name && (
+        <Pill x={ox} y={oy - 45} text={nav.target_name} color={color} />
+      )}
+      <Pill x={ox} y={oy + 45} text="ON TARGET" color={color} />
+    </g>
+  );
+}
+
+--- C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\web\src\components\live-view\StarOverlay.tsx ---
+import type { EnginePayload } from "@/lib/types";
+
+interface Props {
+  state: EnginePayload;
+}
+
+/**
+ * All detected centroids (dim red) and matched centroids (bright red).
+ * Mirrors window.py _draw_star_overlay (~1828).
+ */
+export function StarOverlay({ state }: Props) {
+  const all = state.camera.all_centroids ?? [];
+  const matched = state.camera.matched_centroids ?? [];
+  const matchedKeys = new Set(
+    matched.map(([y, x]) => `${y.toFixed(1)}:${x.toFixed(1)}`),
+  );
+  return (
+    <g>
+      {all.map(([y, x], i) => {
+        const isMatched = matchedKeys.has(`${y.toFixed(1)}:${x.toFixed(1)}`);
+        return (
+          <circle
+            key={i}
+            cx={x}
+            cy={y}
+            r={isMatched ? 8 : 6}
+            fill="none"
+            stroke={
+              isMatched
+                ? "rgba(255, 70, 70, 0.86)"
+                : "rgba(150, 40, 40, 0.71)"
+            }
+            strokeWidth={isMatched ? 2 : 1}
+          />
+        );
+      })}
+    </g>
+  );
+}
+
+--- C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\web\src\components\live-view\SyncCandidatesOverlay.tsx ---
+import type { EnginePayload } from "@/lib/types";
+import { api } from "@/lib/api";
+
+interface Props {
+  state: EnginePayload;
+}
+
+/**
+ * Renders clickable markers over each sync candidate so the user can pick
+ * which star they actually centred in the eyepiece. Selected candidate gets
+ * a brighter, larger ring + filled inner dot; unselected get a dim ring.
+ */
+export function SyncCandidatesOverlay({ state }: Props) {
+  const candidates = state.sync.candidates;
+  const selectedIdx = state.sync.selected_idx;
+  if (!candidates.length) return null;
+
+  return (
+    <g>
+      {candidates.map((c, i) => {
+        const isSelected = c.idx === selectedIdx;
+        const ringRadius = isSelected ? 26 : 18;
+        const ringStroke = isSelected ? "#ef4444" : "#dc2626";
+        const ringOpacity = isSelected ? 1 : 0.55;
+        const strokeWidth = isSelected ? 3 : 2;
+        const labelNum = i + 1;
+        const labelOffset = ringRadius + 12;
+        return (
+          <g
+            key={c.idx}
+            style={{ cursor: "pointer" }}
+            onClick={() => api.syncSelect(c.idx)}
+          >
+            {/* Larger transparent hit-target circle */}
+            <circle
+              cx={c.pixel_x}
+              cy={c.pixel_y}
+              r={ringRadius + 8}
+              fill="transparent"
+              stroke="none"
+            />
+            <circle
+              cx={c.pixel_x}
+              cy={c.pixel_y}
+              r={ringRadius}
+              fill="none"
+              stroke={ringStroke}
+              strokeWidth={strokeWidth}
+              opacity={ringOpacity}
+            />
+            {isSelected && (
+              <circle
+                cx={c.pixel_x}
+                cy={c.pixel_y}
+                r={4}
+                fill="#ef4444"
+              />
+            )}
+            <text
+              x={c.pixel_x + labelOffset}
+              y={c.pixel_y - labelOffset / 2}
+              fill="#ef4444"
+              fontSize={20}
+              fontWeight="bold"
+              opacity={isSelected ? 1 : 0.75}
+              style={{ pointerEvents: "none", userSelect: "none" }}
+            >
+              {labelNum}
+            </text>
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1>
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> Write-Host "`n=== CELESTIAL STATUS SEARCH ==="
+
+=== CELESTIAL STATUS SEARCH ===
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> Get-ChildItem "$root\web\src" -Recurse -File -Include *.tsx,*.ts |
+>>   Select-String -Pattern "celestial|propagation|plate.solve|J2000|pointing|camera alignment|exposure.midpoint" -Context 2,3 |
+>>   Select-Object -First 100
+
+  web\src\components\catalog\advanced\ManualEntry.tsx:106:    <div className="flex flex-col gap-2 text-xs">
+  web\src\components\catalog\advanced\ManualEntry.tsx:107:      <div className="text-[10px] uppercase tracking-wider
+text-muted-foreground">
+> web\src\components\catalog\advanced\ManualEntry.tsx:108:        Manual coordinates (J2000)
+  web\src\components\catalog\advanced\ManualEntry.tsx:109:      </div>
+  web\src\components\catalog\advanced\ManualEntry.tsx:110:
+  web\src\components\catalog\advanced\ManualEntry.tsx:111:      <div className="grid grid-cols-[auto_1fr] gap-x-2
+gap-y-1 items-center">
+  web\src\components\live-view\SkyDome\SkyDome.tsx:6:
+  web\src\components\live-view\SkyDome\SkyDome.tsx:7:interface Props {
+> web\src\components\live-view\SkyDome\SkyDome.tsx:8:  pointingRaDeg: number | null;
+> web\src\components\live-view\SkyDome\SkyDome.tsx:9:  pointingDecDeg: number | null;
+  web\src\components\live-view\SkyDome\SkyDome.tsx:10:  targetRaDeg: number | null;
+  web\src\components\live-view\SkyDome\SkyDome.tsx:11:  targetDecDeg: number | null;
+  web\src\components\live-view\SkyDome\SkyDome.tsx:12:  targetLabel?: string | null;
+  web\src\components\live-view\SkyDome\SkyDome.tsx:17:
+  web\src\components\live-view\SkyDome\SkyDome.tsx:18:export function SkyDome({
+> web\src\components\live-view\SkyDome\SkyDome.tsx:19:  pointingRaDeg,
+> web\src\components\live-view\SkyDome\SkyDome.tsx:20:  pointingDecDeg,
+  web\src\components\live-view\SkyDome\SkyDome.tsx:21:  targetRaDeg,
+  web\src\components\live-view\SkyDome\SkyDome.tsx:22:  targetDecDeg,
+  web\src\components\live-view\SkyDome\SkyDome.tsx:23:  targetLabel,
+  web\src\components\live-view\SkyDome\SkyDome.tsx:30:  const now = new Date();
+  web\src\components\live-view\SkyDome\SkyDome.tsx:31:
+> web\src\components\live-view\SkyDome\SkyDome.tsx:32:  const pointing =
+> web\src\components\live-view\SkyDome\SkyDome.tsx:33:    hasLocation && pointingRaDeg !== null && pointingDecDeg !==
+null
+  web\src\components\live-view\SkyDome\SkyDome.tsx:34:      ? altAzFromRaDec({
+> web\src\components\live-view\SkyDome\SkyDome.tsx:35:          raHours: pointingRaDeg / 15,
+> web\src\components\live-view\SkyDome\SkyDome.tsx:36:          decDeg: pointingDecDeg,
+  web\src\components\live-view\SkyDome\SkyDome.tsx:37:          latDeg: latDeg!,
+  web\src\components\live-view\SkyDome\SkyDome.tsx:38:          lonDeg: lonDeg!,
+  web\src\components\live-view\SkyDome\SkyDome.tsx:39:          date: now,
+  web\src\components\live-view\SkyDome\SkyDome.tsx:67:        <Suspense fallback={null}>
+  web\src\components\live-view\SkyDome\SkyDome.tsx:68:          <SkyDomeCanvas
+> web\src\components\live-view\SkyDome\SkyDome.tsx:69:            pointing={pointing}
+  web\src\components\live-view\SkyDome\SkyDome.tsx:70:            target={
+  web\src\components\live-view\SkyDome\SkyDome.tsx:71:              target && !targetBelowHorizon
+  web\src\components\live-view\SkyDome\SkyDome.tsx:72:                ? { ...target, label: targetLabel ?? undefined }
+  web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:26:
+  web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:27:interface Props {
+> web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:28:  pointing: Pos | null;
+  web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:29:  target: (Pos & { label?: string }) | null;
+  web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:30:  colors: ThemeColors;
+  web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:31:}
+  web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:33:function Telescope({ direction, color }: { direction:
+THREE.Vector3; color: string }) {
+  web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:34:  // Cylinder is built along the local Y axis by default;
+rotate so Y aligns
+> web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:35:  // with the pointing direction, then translate to sit
+between origin and
+  web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:36:  // SCOPE_LENGTH along that direction.
+  web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:37:  const { position, quaternion } = useMemo(() => {
+  web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:38:    const dir = direction.clone().normalize();
+  web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:51:}
+  web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:52:
+> web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:53:export function SkyDomeCanvas({ pointing, target, colors
+}: Props) {
+> web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:54:  const pointingVec =
+> web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:55:    pointing && pointing.altDeg >= 0
+> web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:56:      ? altAzTo3D(pointing.altDeg, pointing.azDeg)
+  web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:57:      : null;
+  web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:58:  const targetVec =
+  web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:59:    target && target.altDeg >= 0
+  web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:85:        />
+  web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:86:      )}
+> web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:87:      {pointingVec && (
+  web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:88:        <>
+  web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:89:          <Line
+> web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:90:            points={[[0, 0, 0], [pointingVec.x,
+pointingVec.y, pointingVec.z]]}
+  web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:91:            color={colors.line}
+  web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:92:            lineWidth={1.5}
+  web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:93:          />
+> web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:94:          <Telescope direction={pointingVec}
+color={colors.line} />
+  web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:95:        </>
+  web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:96:      )}
+  web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:97:
+> web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:98:      {pointing && (
+  web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:99:        <Marker
+> web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:100:          altDeg={pointing.altDeg}
+> web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:101:          azDeg={pointing.azDeg}
+> web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:102:          color={colors.pointing}
+  web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:103:          size={0.03}
+  web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:104:        />
+  web\src\components\live-view\SkyDome\SkyDomeCanvas.tsx:105:      )}
+  web\src\components\live-view\SkyDome\types.ts:12:  horizon: string;
+  web\src\components\live-view\SkyDome\types.ts:13:  ground: string;
+> web\src\components\live-view\SkyDome\types.ts:14:  pointing: string;
+  web\src\components\live-view\SkyDome\types.ts:15:  target: string;
+  web\src\components\live-view\SkyDome\types.ts:16:  line: string;
+  web\src\components\live-view\SkyDome\types.ts:17:}
+  web\src\components\live-view\SkyDome\useThemeColors.ts:76:  horizon: "#a83a3a",
+  web\src\components\live-view\SkyDome\useThemeColors.ts:77:  ground: "#3a1010",
+> web\src\components\live-view\SkyDome\useThemeColors.ts:78:  pointing: "#ffd460",
+  web\src\components\live-view\SkyDome\useThemeColors.ts:79:  target: "#fef0f0",
+  web\src\components\live-view\SkyDome\useThemeColors.ts:80:  line: "#a83a3a",
+  web\src\components\live-view\SkyDome\useThemeColors.ts:81:};
+  web\src\components\live-view\SkyDome\useThemeColors.ts:95:        horizon: foreground,
+  web\src\components\live-view\SkyDome\useThemeColors.ts:96:        ground: accent,
+> web\src\components\live-view\SkyDome\useThemeColors.ts:97:        // Bright yellow-ish for the current-pointing
+marker so it's
+  web\src\components\live-view\SkyDome\useThemeColors.ts:98:        // distinguishable from the red dome / target on
+the red palette.
+> web\src\components\live-view\SkyDome\useThemeColors.ts:99:        pointing: "#ffd460",
+  web\src\components\live-view\SkyDome\useThemeColors.ts:100:        // Cream/pale for the target — high contrast
+against the red dome.
+  web\src\components\live-view\SkyDome\useThemeColors.ts:101:        target: primaryForeground,
+  web\src\components\live-view\SkyDome\useThemeColors.ts:102:        line: foreground,
+  web\src\components\live-view\AxesOverlay.tsx:12:export function AxesOverlay({ state }: Props) {
+  web\src\components\live-view\AxesOverlay.tsx:13:  if (!["CALIBRATE", "WARMING_UP",
+"TRACKING"].includes(state.state)) return null;
+> web\src\components\live-view\AxesOverlay.tsx:14:  if (!state.pointing.valid) return null;
+  web\src\components\live-view\AxesOverlay.tsx:15:  if (state.failures >= 3) return null;
+  web\src\components\live-view\AxesOverlay.tsx:16:
+  web\src\components\live-view\AxesOverlay.tsx:17:  const cx = state.origin_x;
+  web\src\components\settings\Connectivity.tsx:72:          <span className="text-xs text-muted-foreground">Coordinate
+epoch</span>
+  web\src\components\settings\Connectivity.tsx:73:          <div className="flex gap-1">
+> web\src\components\settings\Connectivity.tsx:74:            {(["jnow", "j2000"] as const).map((e) => (
+  web\src\components\settings\Connectivity.tsx:75:              <button
+  web\src\components\settings\Connectivity.tsx:76:                key={e}
+  web\src\components\settings\Connectivity.tsx:77:                type="button"
+  web\src\components\settings\Connectivity.tsx:83:                }
+  web\src\components\settings\Connectivity.tsx:84:              >
+> web\src\components\settings\Connectivity.tsx:85:                {e === "jnow" ? "JNow" : "J2000"}
+  web\src\components\settings\Connectivity.tsx:86:              </button>
+  web\src\components\settings\Connectivity.tsx:87:            ))}
+  web\src\components\settings\Connectivity.tsx:88:          </div>
+  web\src\components\settings\Connectivity.tsx:89:        </div>
+  web\src\components\settings\Connectivity.tsx:90:        <div className="pl-2 text-[10px] leading-tight
+text-muted-foreground">
+> web\src\components\settings\Connectivity.tsx:91:          JNow for SkySafari (standard). Switch to J2000 if
+Stellarium Mobile PLUS
+  web\src\components\settings\Connectivity.tsx:92:          centers slightly off target.
+  web\src\components\settings\Connectivity.tsx:93:        </div>
+  web\src\components\settings\Connectivity.tsx:94:      </CardContent>
+  web\src\components\wizard\TrackingStep.tsx:26:
+  web\src\components\wizard\TrackingStep.tsx:27:function MountDeltaLine({ state }: { state: EnginePayload }) {
+> web\src\components\wizard\TrackingStep.tsx:28:  const p = state.pointing;
+  web\src\components\wizard\TrackingStep.tsx:29:  const nav = state.nav;
+  web\src\components\wizard\TrackingStep.tsx:30:  if (!nav || nav.pixel_x === null || nav.pixel_y === null ||
+!p.valid) {
+  web\src\components\wizard\TrackingStep.tsx:31:    return null;
+  web\src\components\wizard\TrackingStep.tsx:48:
+  web\src\components\wizard\TrackingStep.tsx:49:export function TrackingStep({ state }: { state: EnginePayload }) {
+> web\src\components\wizard\TrackingStep.tsx:50:  const p = state.pointing;
+  web\src\components\wizard\TrackingStep.tsx:51:  const nav = state.nav;
+  web\src\components\wizard\TrackingStep.tsx:52:  return (
+  web\src\components\wizard\TrackingStep.tsx:53:    <Card className="flex flex-col">
+  web\src\components\wizard\WarmingUpStep.tsx:10:        <CardTitle>Acquiring stars…</CardTitle>
+  web\src\components\wizard\WarmingUpStep.tsx:11:        <CardDescription>
+> web\src\components\wizard\WarmingUpStep.tsx:12:          Solver is starting. First plate-solve usually takes 1–3
+seconds.
+  web\src\components\wizard\WarmingUpStep.tsx:13:          {state.failures > 0 && ` Recent failed solves:
+${state.failures}.`}
+  web\src\components\wizard\WarmingUpStep.tsx:14:        </CardDescription>
+  web\src\components\wizard\WarmingUpStep.tsx:15:      </CardHeader>
+  web\src\components\wizard\Wizard.test.tsx:6:const base: EnginePayload = {
+  web\src\components\wizard\Wizard.test.tsx:7:  state: "SETUP", failures: 0,
+> web\src\components\wizard\Wizard.test.tsx:8:  pointing: { valid: false, ra_deg: 0, dec_deg: 0, roll_deg: 0, matches:
+0, prob: 1, solve_age_s: null },
+  web\src\components\wizard\Wizard.test.tsx:9:  imu: null,
+  web\src\components\wizard\Wizard.test.tsx:10:  nav: null,
+  web\src\components\wizard\Wizard.test.tsx:11:  origin_x: 640, origin_y: 360, image_w: 1280, image_h: 720,
+  web\src\components\wizard\Wizard.test.tsx:52:  it("renders LOCK badge when tracking is valid", () => {
+  web\src\components\wizard\Wizard.test.tsx:53:    const s = { ...base, state: "TRACKING" as const,
+> web\src\components\wizard\Wizard.test.tsx:54:      pointing: { ...base.pointing, valid: true, solve_age_s: 0.2 } };
+  web\src\components\wizard\Wizard.test.tsx:55:    render(<Wizard state={s} />);
+  web\src\components\wizard\Wizard.test.tsx:56:    expect(screen.getByText(/LOCK/)).toBeInTheDocument();
+  web\src\components\wizard\Wizard.test.tsx:57:  });
+  web\src\components\wizard\Wizard.tsx:39:
+  web\src\components\wizard\Wizard.tsx:40:export function Wizard({ state }: Props) {
+> web\src\components\wizard\Wizard.tsx:41:  const p = state.pointing;
+  web\src\components\wizard\Wizard.tsx:42:  const nav = state.nav;
+  web\src\components\wizard\Wizard.tsx:43:  return (
+  web\src\components\wizard\Wizard.tsx:44:    <div className="grid md:grid-cols-2 gap-2 items-stretch h-full">
+  web\src\components\wizard\Wizard.tsx:55:                  style={{ background: "#ffd460" }}
+  web\src\components\wizard\Wizard.tsx:56:                />
+> web\src\components\wizard\Wizard.tsx:57:                Pointing
+  web\src\components\wizard\Wizard.tsx:58:              </span>
+  web\src\components\wizard\Wizard.tsx:59:              <span className="inline-flex items-center gap-1">
+  web\src\components\wizard\Wizard.tsx:60:                <span
+  web\src\components\wizard\Wizard.tsx:69:        <CardContent className="flex-1 min-h-0 pb-3">
+  web\src\components\wizard\Wizard.tsx:70:          <SkyDome
+> web\src\components\wizard\Wizard.tsx:71:            pointingRaDeg={p.valid ? p.ra_deg : null}
+> web\src\components\wizard\Wizard.tsx:72:            pointingDecDeg={p.valid ? p.dec_deg : null}
+  web\src\components\wizard\Wizard.tsx:73:            targetRaDeg={nav?.active ? nav.target_ra_deg : null}
+  web\src\components\wizard\Wizard.tsx:74:            targetDecDeg={nav?.active ? nav.target_dec_deg : null}
+  web\src\components\wizard\Wizard.tsx:75:            targetLabel={nav?.target_name ?? null}
+  web\src\components\ImuStatus.test.tsx:67:    ).not.toBeInTheDocument();
+  web\src\components\ImuStatus.test.tsx:68:  });
+> web\src\components\ImuStatus.test.tsx:69:  it("shows celestial RA/Dec instead of IMU axis readouts", async () => {
+  web\src\components\ImuStatus.test.tsx:70:    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+  web\src\components\ImuStatus.test.tsx:71:      new Response("{}", { status: 200 }),
+  web\src\components\ImuStatus.test.tsx:72:    );
+  web\src\components\ImuStatus.test.tsx:73:
+> web\src\components\ImuStatus.test.tsx:74:    const celestialState = {
+  web\src\components\ImuStatus.test.tsx:75:      ...availableState,
+> web\src\components\ImuStatus.test.tsx:76:      pointing: {
+  web\src\components\ImuStatus.test.tsx:77:        valid: true,
+  web\src\components\ImuStatus.test.tsx:78:        ra_deg: 180.5,
+  web\src\components\ImuStatus.test.tsx:79:        dec_deg: -12.25,
+  web\src\components\ImuStatus.test.tsx:89:        sensor_to_telescope: null,
+  web\src\components\ImuStatus.test.tsx:90:        camera_from_telescope: null,
+> web\src\components\ImuStatus.test.tsx:91:        celestial_propagation_enabled: false,
+  web\src\components\ImuStatus.test.tsx:92:      },
+  web\src\components\ImuStatus.test.tsx:93:    } as unknown as EnginePayload;
+  web\src\components\ImuStatus.test.tsx:94:
+> web\src\components\ImuStatus.test.tsx:95:    render(<ImuStatus state={celestialState} />);
+  web\src\components\ImuStatus.test.tsx:96:
+> web\src\components\ImuStatus.test.tsx:97:    expect(screen.getByText("RA (J2000)")).toBeInTheDocument();
+  web\src\components\ImuStatus.test.tsx:98:    expect(screen.getByText("12:02:00.0")).toBeInTheDocument();
+> web\src\components\ImuStatus.test.tsx:99:    expect(screen.getByText("Dec (J2000)")).toBeInTheDocument();
+  web\src\components\ImuStatus.test.tsx:100:    expect(screen.getByText("-12:15:00.0")).toBeInTheDocument();
+> web\src\components\ImuStatus.test.tsx:101:    expect(await screen.findByText("IMU propagation
+locked")).toBeInTheDocument();
+  web\src\components\ImuStatus.test.tsx:102:
+  web\src\components\ImuStatus.test.tsx:103:    expect(screen.queryByText("Relative
+movement")).not.toBeInTheDocument();
+  web\src\components\ImuStatus.test.tsx:104:    expect(screen.queryByText("Sensor attitude")).not.toBeInTheDocument();
+  web\src\components\ImuStatus.tsx:109:  }
+  web\src\components\ImuStatus.tsx:110:
+> web\src\components\ImuStatus.tsx:111:  const pointing = state.pointing;
+> web\src\components\ImuStatus.tsx:112:  const pointingValid = Boolean(
+> web\src\components\ImuStatus.tsx:113:    pointing?.valid &&
+> web\src\components\ImuStatus.tsx:114:    Number.isFinite(pointing.ra_deg) &&
+> web\src\components\ImuStatus.tsx:115:    Number.isFinite(pointing.dec_deg) &&
+> web\src\components\ImuStatus.tsx:116:    pointing.dec_deg >= -90 &&
+> web\src\components\ImuStatus.tsx:117:    pointing.dec_deg <= 90
+  web\src\components\ImuStatus.tsx:118:  );
+  web\src\components\ImuStatus.tsx:119:  const sensorVerified = alignment?.sensor_mapping_status === "VERIFIED";
+  web\src\components\ImuStatus.tsx:120:  const cameraVerified = alignment?.camera_alignment_status === "VERIFIED";
+  web\src\components\ImuStatus.tsx:121:  const timingVerified =
+> web\src\components\ImuStatus.tsx:122:    alignment?.camera_timing_status === "VERIFIED_EXPOSURE_MIDPOINT";
+  web\src\components\ImuStatus.tsx:123:  const physicalCameraVerified =
+  web\src\components\ImuStatus.tsx:124:    alignment?.camera_physical_alignment_status === "VERIFIED";
+> web\src\components\ImuStatus.tsx:125:  const propagationAlignmentVerified =
+> web\src\components\ImuStatus.tsx:126:    alignment?.camera_propagation_alignment_status === "VERIFIED";
+  web\src\components\ImuStatus.tsx:127:  const timingLabel = timingVerified
+> web\src\components\ImuStatus.tsx:128:    ? "Verified exposure midpoint"
+  web\src\components\ImuStatus.tsx:129:    : alignment?.camera_timing_status === "STATIONARY_CAPTURE_ONLY"
+  web\src\components\ImuStatus.tsx:130:      ? "Stationary captures only"
+> web\src\components\ImuStatus.tsx:131:      : "Unverified";  const propagationReady =
+> web\src\components\ImuStatus.tsx:132:    Boolean(alignment?.celestial_propagation_enabled) &&
+  web\src\components\ImuStatus.tsx:133:    sensorVerified &&
+  web\src\components\ImuStatus.tsx:134:    cameraVerified &&
+  web\src\components\ImuStatus.tsx:135:    timingVerified &&
+> web\src\components\ImuStatus.tsx:136:    pointingValid;
+  web\src\components\ImuStatus.tsx:137:
+  web\src\components\ImuStatus.tsx:138:  return (
+  web\src\components\ImuStatus.tsx:139:    <Card>
+  web\src\components\ImuStatus.tsx:179:            Perform deliberate sweeps in both directions for altitude and
+azimuth.
+  web\src\components\ImuStatus.tsx:180:            Fit sensor axes first. Then enable camera-pair capture, move to
+several
+> web\src\components\ImuStatus.tsx:181:            different telescope positions, and wait for successful plate solves.
+  web\src\components\ImuStatus.tsx:182:          </p>
+  web\src\components\ImuStatus.tsx:183:          <div className="grid grid-cols-2 gap-2">
+  web\src\components\ImuStatus.tsx:184:            <button type="button" disabled={workflowBusy || !imu} onClick={()
+=> runWorkflow(() => api.imuAlignmentStartSweep("altitude", 1), "Positive altitude sweep started")}
+className="rounded-md border px-2 py-2 text-xs disabled:opacity-50">Start + vertical sweep</button>
+  web\src\components\ImuStatus.tsx:191:          <button type="button" disabled={workflowBusy} onClick={() =>
+runWorkflow(() => api.imuAlignmentCameraCapture(true), "Camera pair capture enabled")} className="w-full rounded-md
+bg-secondary px-3 py-2 text-sm disabled:opacity-50">Start camera pair capture</button>
+  web\src\components\ImuStatus.tsx:192:          <button type="button" disabled={workflowBusy} onClick={() =>
+runWorkflow(() => api.imuAlignmentCameraCapture(false), "Camera pair capture stopped")} className="w-full rounded-md
+bg-secondary px-3 py-2 text-sm disabled:opacity-50">Stop camera pair capture</button>
+> web\src\components\ImuStatus.tsx:193:          <button type="button" disabled={workflowBusy} onClick={() =>
+runWorkflow(api.imuAlignmentFitCamera, "Camera fit completed")} className="w-full rounded-md bg-secondary px-3 py-2
+text-sm disabled:opacity-50">Fit camera alignment</button>
+  web\src\components\ImuStatus.tsx:194:          <button type="button" disabled={workflowBusy} onClick={() =>
+runWorkflow(api.imuAlignmentFinalize, "Evidence-based alignment saved")} className="w-full rounded-md bg-primary px-3
+py-2 text-sm font-medium text-primary-foreground disabled:opacity-50">Finalize verified alignment</button>
+  web\src\components\ImuStatus.tsx:195:          <button type="button" disabled={workflowBusy} onClick={() =>
+runWorkflow(api.imuAlignmentReset, "Measurements reset")} className="w-full rounded-md border px-3 py-2 text-sm
+disabled:opacity-50">Reset measurements</button>
+  web\src\components\ImuStatus.tsx:196:          <button type="button" disabled={workflowBusy}
+onClick={refreshWorkflow} className="w-full rounded-md border px-3 py-2 text-sm disabled:opacity-50">Refresh workflow
+status</button>
+  web\src\components\ImuStatus.tsx:199:
+  web\src\components\ImuStatus.tsx:200:        <div className="space-y-2 rounded-md border p-3">
+> web\src\components\ImuStatus.tsx:201:          <div className="text-sm font-medium">Celestial pointing</div>
+> web\src\components\ImuStatus.tsx:202:          <Reading label="Physical camera alignment"
+value={physicalCameraVerified ? "Verified" : "Not verified"} />
+  web\src\components\ImuStatus.tsx:203:          <Reading label="Camera timing evidence" value={timingLabel} />
+> web\src\components\ImuStatus.tsx:204:          <Reading label="Propagation camera alignment"
+value={propagationAlignmentVerified ? "Verified" : "Disabled"} />
+  web\src\components\ImuStatus.tsx:205:          <div
+  web\src\components\ImuStatus.tsx:206:            role="status"
+  web\src\components\ImuStatus.tsx:207:            aria-live="polite"
+  web\src\components\ImuStatus.tsx:208:            className={`text-xs font-semibold ${
+> web\src\components\ImuStatus.tsx:209:              propagationReady ? "text-green-600" : "text-amber-500"
+  web\src\components\ImuStatus.tsx:210:            }`}
+  web\src\components\ImuStatus.tsx:211:          >
+> web\src\components\ImuStatus.tsx:212:            {pointingValid
+> web\src\components\ImuStatus.tsx:213:              ? propagationReady
+> web\src\components\ImuStatus.tsx:214:                ? "IMU propagation active"
+> web\src\components\ImuStatus.tsx:215:                : "IMU propagation locked"
+> web\src\components\ImuStatus.tsx:216:              : "Waiting for plate solve"}
+  web\src\components\ImuStatus.tsx:217:          </div>
+  web\src\components\ImuStatus.tsx:218:          <Reading
+> web\src\components\ImuStatus.tsx:219:            label="RA (J2000)"
+> web\src\components\ImuStatus.tsx:220:            value={pointingValid ? formatRa(pointing.ra_deg) : "?"}
+  web\src\components\ImuStatus.tsx:221:          />
+  web\src\components\ImuStatus.tsx:222:          <Reading
+> web\src\components\ImuStatus.tsx:223:            label="Dec (J2000)"
+> web\src\components\ImuStatus.tsx:224:            value={pointingValid ? formatDec(pointing.dec_deg) : "?"}
+  web\src\components\ImuStatus.tsx:225:          />
+  web\src\components\ImuStatus.tsx:226:          <Reading
+> web\src\components\ImuStatus.tsx:227:            label="Last plate solve"
+  web\src\components\ImuStatus.tsx:228:            value={
+> web\src\components\ImuStatus.tsx:229:              pointingValid && typeof pointing.solve_age_s === "number" &&
+> web\src\components\ImuStatus.tsx:230:              Number.isFinite(pointing.solve_age_s)
+> web\src\components\ImuStatus.tsx:231:                ? `${pointing.solve_age_s.toFixed(1)} s ago`
+  web\src\components\ImuStatus.tsx:232:                : "Unavailable"
+  web\src\components\ImuStatus.tsx:233:            }
+  web\src\components\ImuStatus.tsx:234:          />
+  web\src\components\ImuStatus.tsx:235:          <p className="text-xs text-muted-foreground">
+> web\src\components\ImuStatus.tsx:236:            A plate solve establishes the celestial coordinates. Verified IMU
+> web\src\components\ImuStatus.tsx:237:            motion may update RA/Dec between solves; a new plate solve reanchors
+> web\src\components\ImuStatus.tsx:238:            the pointing.
+  web\src\components\ImuStatus.tsx:239:          </p>
+> web\src\components\ImuStatus.tsx:240:          {!propagationReady && (
+  web\src\components\ImuStatus.tsx:241:            <div className="rounded-md border border-amber-500/40
+bg-amber-500/5 p-2">
+  web\src\components\ImuStatus.tsx:242:              <div className="text-xs font-semibold text-amber-500">
+> web\src\components\ImuStatus.tsx:243:                CELESTIAL PROPAGATION LOCKED
+  web\src\components\ImuStatus.tsx:244:              </div>
+  web\src\components\ImuStatus.tsx:245:              <div className="mt-1 text-[11px] leading-snug
+text-muted-foreground">
+> web\src\components\ImuStatus.tsx:246:                Requires a valid plate-solve anchor, verified sensor and camera
+> web\src\components\ImuStatus.tsx:247:                alignment, and physically verified exposure-midpoint timing.
+  web\src\components\ImuStatus.tsx:248:                IMU yaw can drift because this sensor has no magnetometer.
+  web\src\components\ImuStatus.tsx:249:              </div>
+  web\src\components\ImuStatus.tsx:250:            </div>
+  web\src\components\ImuStatus.tsx:278:        {!imu && (
+  web\src\components\ImuStatus.tsx:279:          <div className="text-sm text-muted-foreground">
+> web\src\components\ImuStatus.tsx:280:            IMU unavailable. A valid plate solve can still provide RA/Dec.
+  web\src\components\ImuStatus.tsx:281:          </div>
+  web\src\components\ImuStatus.tsx:282:        )}
+  web\src\components\ImuStatus.tsx:283:      </CardContent>
+  web\src\components\StateHeader.tsx:73:}) {
+  web\src\components\StateHeader.tsx:74:  if (!TRACKING_STATES.includes(state.state)) return null;
+> web\src\components\StateHeader.tsx:75:  const p = state.pointing;
+  web\src\components\StateHeader.tsx:76:  const ra = p.valid ? formatRa(p.ra_deg) : "--";
+  web\src\components\StateHeader.tsx:77:  const dec = p.valid ? formatDec(p.dec_deg) : "--";
+  web\src\components\StateHeader.tsx:78:  const roll = p.valid ? `${p.roll_deg.toFixed(1)}°` : "--";
+  web\src\lib\api.ts:47:    audio_enabled?: boolean;
+  web\src\lib\api.ts:48:    location?: { latitude: number; longitude: number } | null;
+> web\src\lib\api.ts:49:    lx200_epoch?: "jnow" | "j2000";
+  web\src\lib\api.ts:50:  }) => post("/api/settings", s),
+  web\src\lib\api.ts:51:  setAdvanced: (s: { min_matches?: number; max_prob?: number }) =>
+  web\src\lib\api.ts:52:    post("/api/settings", s),
+  web\src\lib\astronomy.test.ts:35:  it("Polaris from northern Europe is near 50° altitude", () => {
+  web\src\lib\astronomy.test.ts:36:    const result = altAzFromRaDec({
+> web\src\lib\astronomy.test.ts:37:      raHours: 2.5303,           // Polaris J2000
+  web\src\lib\astronomy.test.ts:38:      decDeg: 89.2641,
+  web\src\lib\astronomy.test.ts:39:      latDeg: 50.0,
+  web\src\lib\astronomy.test.ts:40:      lonDeg: 0.0,
+  web\src\lib\astronomy.test.ts:46:
+  web\src\lib\astronomy.test.ts:47:  // Reference positions from astropy (ICRS -> AltAz, no refraction) for
+> web\src\lib\astronomy.test.ts:48:  // 2026-10-10T20:00:00Z. The app uses J2000 coordinates without
+  web\src\lib\astronomy.test.ts:49:  // precession, so allow 1°. The old azimuth formula was off by up to ~13°
+  web\src\lib\astronomy.test.ts:50:  // at mid latitudes (it scaled by cos²(lat)).
+  web\src\lib\astronomy.test.ts:51:  const REFS: [string, number, number, string, number, number, number, number][] = [
+  web\src\lib\types.ts:11:  | "ERROR";
+  web\src\lib\types.ts:12:
+> web\src\lib\types.ts:13:export interface PointingData {
+  web\src\lib\types.ts:14:  valid: boolean;
+  web\src\lib\types.ts:15:  ra_deg: number;
+  web\src\lib\types.ts:16:  dec_deg: number;
+  web\src\lib\types.ts:40:  camera_alignment_status: "VERIFIED" | "UNVERIFIED";
+  web\src\lib\types.ts:41:  camera_physical_alignment_status?: "VERIFIED" | "UNVERIFIED";
+> web\src\lib\types.ts:42:  camera_propagation_alignment_status?: "VERIFIED" | "DISABLED";
+  web\src\lib\types.ts:43:  camera_timing_status?: string;
+  web\src\lib\types.ts:44:  sensor_to_telescope: number[][] | null;
+  web\src\lib\types.ts:45:  camera_from_telescope: number[][] | null;
+> web\src\lib\types.ts:46:  celestial_propagation_enabled: boolean;
+  web\src\lib\types.ts:47:}
+  web\src\lib\types.ts:48:
+  web\src\lib\types.ts:49:export interface NavData {
+  web\src\lib\types.ts:106:  object?: { name?: string; "localized-name"?: string } | null;
+  web\src\lib\types.ts:107:  location?: ObserverLocation | null;
+> web\src\lib\types.ts:108:  /** LX200 only: reported coordinate epoch ("jnow" default, "j2000" for Stellarium Mobile
+PLUS). */
+> web\src\lib\types.ts:109:  epoch?: "jnow" | "j2000";
+  web\src\lib\types.ts:110:}
+  web\src\lib\types.ts:111:
+  web\src\lib\types.ts:112:export interface CameraBlock {
+  web\src\lib\types.ts:119:  state: EngineState;
+  web\src\lib\types.ts:120:  failures: number;
+> web\src\lib\types.ts:121:  pointing: PointingData;
+  web\src\lib\types.ts:122:  imu: ImuData | null;
+  web\src\lib\types.ts:123:  imu_alignment?: ImuAlignmentData;
+  web\src\lib\types.ts:124:  nav: NavData | null;
+
+
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1>
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> Write-Host "`n=== CONNECTIVITY COMPONENT ==="
+
+=== CONNECTIVITY COMPONENT ===
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> Get-Content "$root\web\src\components\settings\Connectivity.tsx"
+import { useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import { QRCodeSVG } from "qrcode.react";
+import { ActivityDot } from "@/components/ActivityDot";
+import { api } from "@/lib/api";
+import type { EnginePayload } from "@/lib/types";
+
+interface Props {
+  state: EnginePayload;
+}
+
+export function Connectivity({ state }: Props) {
+  const [showQR, setShowQR] = useState(false);
+  const url = state.webserver.url;
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-primary">Connectivity</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-2">
+        <div className="space-y-1">
+          <div className="text-sm font-medium">Mobile phone URL</div>
+          {url ? (
+            <>
+              <code className="block text-xs break-all">{url}</code>
+              <button
+                type="button"
+                onClick={() => setShowQR((v) => !v)}
+                className="text-xs text-primary underline-offset-2 hover:underline"
+              >
+                {showQR ? "Hide QR code" : "Show QR code"}
+              </button>
+              {showQR && (
+                <div className="pt-1">
+                  <QRCodeSVG
+                    value={url}
+                    size={128}
+                    bgColor="#0a0000"
+                    fgColor="#ff4646"
+                  />
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="text-xs text-muted-foreground">
+              No LAN IP detected
+            </div>
+          )}
+        </div>
+        <Separator />
+        <Row
+          label={
+            <span>
+              Stellarium (desktop) <ActivityDot active={state.stellarium.active} />
+            </span>
+          }
+        >
+          <code className="text-xs">{state.stellarium.address ?? "off"}</code>
+        </Row>
+        <Row
+          label={
+            <span>
+              LX200 (SkySafari / Stellarium Mobile) <ActivityDot active={state.lx200.active} />
+            </span>
+          }
+        >
+          <code className="text-xs">{state.lx200.address ?? "off"}</code>
+        </Row>
+        <div className="flex items-center justify-between pl-2">
+          <span className="text-xs text-muted-foreground">Coordinate epoch</span>
+          <div className="flex gap-1">
+            {(["jnow", "j2000"] as const).map((e) => (
+              <button
+                key={e}
+                type="button"
+                onClick={() => api.setSettings({ lx200_epoch: e })}
+                className={
+                  (state.lx200.epoch ?? "jnow") === e
+                    ? "rounded bg-primary px-2 py-0.5 text-xs text-primary-foreground"
+                    : "rounded px-2 py-0.5 text-xs text-muted-foreground hover:text-foreground"
+                }
+              >
+                {e === "jnow" ? "JNow" : "J2000"}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="pl-2 text-[10px] leading-tight text-muted-foreground">
+          JNow for SkySafari (standard). Switch to J2000 if Stellarium Mobile PLUS
+          centers slightly off target.
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function Row({
+  label,
+  children,
+}: {
+  label: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex items-center justify-between">
+      <span className="text-sm">{label}</span>
+      {children}
+    </div>
+  );
+}
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1>
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> Write-Host "`n=== SETTINGS COMPONENT ==="
+
+=== SETTINGS COMPONENT ===
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> Get-Content "$root\web\src\components\settings\Settings.tsx"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Switch } from "@/components/ui/switch";
+import { Separator } from "@/components/ui/separator";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { api } from "@/lib/api";
+import { cn } from "@/lib/utils";
+import type { EnginePayload } from "@/lib/types";
+
+const DEFAULT_SHOW_STARS = false;
+const DEFAULT_AUDIO_ENABLED = true;
+const DEFAULT_MIN_MATCHES = 8;
+const DEFAULT_MAX_PROB = 0.2;
+
+interface Props {
+  state: EnginePayload;
+  showStars: boolean;
+  setShowStars: (v: boolean) => void;
+  className?: string;
+}
+
+export function Settings({ state, showStars, setShowStars, className }: Props) {
+  function resetToDefaults() {
+    setShowStars(DEFAULT_SHOW_STARS);
+    api
+      .setSettings({ audio_enabled: DEFAULT_AUDIO_ENABLED })
+      .catch(console.error);
+    api
+      .setAdvanced({
+        min_matches: DEFAULT_MIN_MATCHES,
+        max_prob: DEFAULT_MAX_PROB,
+      })
+      .catch(console.error);
+  }
+
+  return (
+    <Card className={cn(className)}>
+      <CardHeader>
+        <CardTitle className="text-primary">Settings</CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col flex-1 space-y-2">
+        <Row label="Show detected stars">
+          <Switch
+            checked={showStars}
+            onCheckedChange={(v) => setShowStars(v)}
+          />
+        </Row>
+        <Row label="Audio feedback">
+          <Switch
+            checked={state.audio_enabled}
+            onCheckedChange={(v) => api.setSettings({ audio_enabled: v })}
+          />
+        </Row>
+        <Separator />
+        <div className="space-y-2">
+          <div className="text-sm font-medium text-primary">
+            Advanced solver
+          </div>
+          <Row label="Min matches">
+            <Input
+              type="number"
+              min={3}
+              max={50}
+              step={1}
+              defaultValue={state.min_matches}
+              key={`min-${state.min_matches}`}
+              className="w-20 h-8"
+              onBlur={(e) =>
+                api.setAdvanced({
+                  min_matches: Number(e.currentTarget.value),
+                })
+              }
+            />
+          </Row>
+          <p className="text-xs text-muted-foreground leading-snug">
+            Stars matched before a solve is accepted. Higher = stricter.
+          </p>
+          <Row label="Max prob">
+            <Input
+              type="number"
+              min={0}
+              max={1}
+              step={0.01}
+              defaultValue={state.max_prob}
+              key={`max-${state.max_prob}`}
+              className="w-20 h-8"
+              onBlur={(e) =>
+                api.setAdvanced({
+                  max_prob: Number(e.currentTarget.value),
+                })
+              }
+            />
+          </Row>
+          <p className="text-xs text-muted-foreground leading-snug">
+            Max false-match probability. Lower = stricter.
+          </p>
+        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          className="w-full mt-auto"
+          onClick={resetToDefaults}
+        >
+          Reset to defaults
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}
+
+function Row({
+  label,
+  children,
+}: {
+  label: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex items-center justify-between">
+      <span className="text-sm">{label}</span>
+      {children}
+    </div>
+  );
+}
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1>
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> Write-Host "`n=== IMU STATUS COMPONENT ==="
+
+=== IMU STATUS COMPONENT ===
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> Get-Content "$root\web\src\components\ImuStatus.tsx"
+import { useEffect, useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { api } from "@/lib/api";
+import type { EnginePayload } from "@/lib/types";
+
+interface Props {
+  state: EnginePayload;
+}
+
+function formatRa(degrees: number): string {
+  if (!Number.isFinite(degrees)) return "?";
+  let tenths = Math.round((((degrees % 360) + 360) % 360) * 2400);
+  tenths %= 864000;
+  const hours = Math.floor(tenths / 36000);
+  tenths %= 36000;
+  const minutes = Math.floor(tenths / 600);
+  tenths %= 600;
+  const seconds = Math.floor(tenths / 10);
+  const decimal = tenths % 10;
+  return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}.${decimal}`;
+}
+
+function formatDec(degrees: number): string {
+  if (!Number.isFinite(degrees) || degrees < -90 || degrees > 90) return "?";
+  const sign = degrees < 0 ? "-" : "+";
+  let tenths = Math.round(Math.abs(degrees) * 36000);
+  const wholeDegrees = Math.floor(tenths / 36000);
+  tenths %= 36000;
+  const minutes = Math.floor(tenths / 600);
+  tenths %= 600;
+  const seconds = Math.floor(tenths / 10);
+  const decimal = tenths % 10;
+  return `${sign}${String(wholeDegrees).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}.${decimal}`;
+}
+
+function Reading({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <span className="text-sm text-muted-foreground">{label}</span>
+      <span className="text-sm font-mono tabular-nums">{value}</span>
+    </div>
+  );
+}
+
+export function ImuStatus({ state }: Props) {
+  const imu = state.imu?.available ? state.imu : null;
+  const alignment = state.imu_alignment;
+  const [calibrating, setCalibrating] = useState(false);
+  const [calibrationMessage, setCalibrationMessage] = useState("");
+  const [calibrationError, setCalibrationError] = useState(false);
+  const [workflowBusy, setWorkflowBusy] = useState(false);
+  const [workflowMessage, setWorkflowMessage] = useState("");
+  const [workflowError, setWorkflowError] = useState(false);
+  const [workflowStatus, setWorkflowStatus] = useState<Record<string, unknown>>({});
+  useEffect(() => {
+    let mounted = true;
+    api.imuAlignmentWorkflowStatus().then((status) => {
+      if (mounted) setWorkflowStatus(status);
+    }).catch((error: unknown) => {
+      if (!mounted) return;
+      setWorkflowError(true);
+      setWorkflowMessage(error instanceof Error ? error.message : "Could not read calibration workflow.");
+    });
+    return () => { mounted = false; };
+  }, []);
+
+  async function calibrateStationaryGyro() {
+    if (!imu || calibrating) return;
+    setCalibrating(true);
+    setCalibrationMessage("");
+    setCalibrationError(false);
+    try {
+      await api.calibrateImuStationary();
+      setCalibrationMessage("Gyroscope calibration saved successfully.");
+    } catch (error) {
+      setCalibrationError(true);
+      setCalibrationMessage(
+        error instanceof Error ? error.message : "Gyroscope calibration failed.",
+      );
+    } finally {
+      setCalibrating(false);
+    }
+  }
+
+  async function refreshWorkflow() {
+    try {
+      setWorkflowStatus(await api.imuAlignmentWorkflowStatus());
+    } catch (error) {
+      setWorkflowError(true);
+      setWorkflowMessage(error instanceof Error ? error.message : "Could not read calibration workflow.");
+    }
+  }
+
+  async function runWorkflow(action: () => Promise<void>, success: string) {
+    if (workflowBusy) return;
+    setWorkflowBusy(true);
+    setWorkflowMessage("");
+    setWorkflowError(false);
+    try {
+      await action();
+      await refreshWorkflow();
+      setWorkflowMessage(success);
+    } catch (error) {
+      setWorkflowError(true);
+      setWorkflowMessage(error instanceof Error ? error.message : "Calibration action failed.");
+    } finally {
+      setWorkflowBusy(false);
+    }
+  }
+
+  const pointing = state.pointing;
+  const pointingValid = Boolean(
+    pointing?.valid &&
+    Number.isFinite(pointing.ra_deg) &&
+    Number.isFinite(pointing.dec_deg) &&
+    pointing.dec_deg >= -90 &&
+    pointing.dec_deg <= 90
+  );
+  const sensorVerified = alignment?.sensor_mapping_status === "VERIFIED";
+  const cameraVerified = alignment?.camera_alignment_status === "VERIFIED";
+  const timingVerified =
+    alignment?.camera_timing_status === "VERIFIED_EXPOSURE_MIDPOINT";
+  const physicalCameraVerified =
+    alignment?.camera_physical_alignment_status === "VERIFIED";
+  const propagationAlignmentVerified =
+    alignment?.camera_propagation_alignment_status === "VERIFIED";
+  const timingLabel = timingVerified
+    ? "Verified exposure midpoint"
+    : alignment?.camera_timing_status === "STATIONARY_CAPTURE_ONLY"
+      ? "Stationary captures only"
+      : "Unverified";  const propagationReady =
+    Boolean(alignment?.celestial_propagation_enabled) &&
+    sensorVerified &&
+    cameraVerified &&
+    timingVerified &&
+    pointingValid;
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-primary flex items-center justify-between">
+          IMU Status
+          <span className={`text-xs font-normal ${imu ? "text-green-500" : "text-muted-foreground"}`}>
+            {imu ? "Receiving data" : "Unavailable"}
+          </span>
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        <div className="space-y-2 rounded-md border p-3">
+          <div className="text-sm font-medium">Gyroscope calibration</div>
+          <p className="text-xs text-muted-foreground">
+            Place the telescope on a stable surface and keep it completely
+            stationary during calibration. Recent IMU samples measure and save
+            the gyroscope bias.
+          </p>
+          <button
+            type="button"
+            onClick={calibrateStationaryGyro}
+            disabled={!imu || calibrating}
+            className="w-full rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {calibrating ? "Calibrating..." : "Calibrate gyroscope"}
+          </button>
+          {calibrationMessage && (
+            <p role="status" aria-live="polite" className={`break-words text-xs ${
+              calibrationError ? "text-destructive" : "text-green-600"
+            }`}>
+              {calibrationMessage}
+            </p>
+          )}
+        </div>
+
+        <div className="space-y-2 rounded-md border p-3">
+          <div className="text-sm font-medium">Evidence-based physical alignment</div>
+          <Reading label="Mount-motion sweeps" value={String(workflowStatus.sensor_sweep_count ?? 0)} />
+          <Reading label="Camera/IMU pairs" value={String(workflowStatus.camera_pair_count ?? 0)} />
+          <Reading label="Pair capture" value={workflowStatus.camera_capture_active ? "Active" : "Stopped"} />
+          <p className="text-xs text-muted-foreground">
+            Perform deliberate sweeps in both directions for altitude and azimuth.
+            Fit sensor axes first. Then enable camera-pair capture, move to several
+            different telescope positions, and wait for successful plate solves.
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" disabled={workflowBusy || !imu} onClick={() => runWorkflow(() => api.imuAlignmentStartSweep("altitude", 1), "Positive altitude sweep started")} className="rounded-md border px-2 py-2 text-xs disabled:opacity-50">Start + vertical sweep</button>
+            <button type="button" disabled={workflowBusy || !imu} onClick={() => runWorkflow(() => api.imuAlignmentStartSweep("altitude", -1), "Negative altitude sweep started")} className="rounded-md border px-2 py-2 text-xs disabled:opacity-50">Start âˆ’ altitude</button>
+            <button type="button" disabled={workflowBusy || !imu} onClick={() => runWorkflow(() => api.imuAlignmentStartSweep("azimuth", 1), "Positive azimuth sweep started")} className="rounded-md border px-2 py-2 text-xs disabled:opacity-50">Start + horizontal sweep</button>
+            <button type="button" disabled={workflowBusy || !imu} onClick={() => runWorkflow(() => api.imuAlignmentStartSweep("azimuth", -1), "Negative azimuth sweep started")} className="rounded-md border px-2 py-2 text-xs disabled:opacity-50">Start âˆ’ azimuth</button>
+          </div>
+          <button type="button" disabled={workflowBusy} onClick={() => runWorkflow(api.imuAlignmentFinishSweep, "Sweep recorded")} className="w-full rounded-md bg-secondary px-3 py-2 text-sm disabled:opacity-50">Finish current sweep</button>
+          <button type="button" disabled={workflowBusy} onClick={() => runWorkflow(api.imuAlignmentFitSensor, "Sensor fit applied")} className="w-full rounded-md bg-secondary px-3 py-2 text-sm disabled:opacity-50">Fit sensor axes</button>
+          <button type="button" disabled={workflowBusy} onClick={() => runWorkflow(() => api.imuAlignmentCameraCapture(true), "Camera pair capture enabled")} className="w-full rounded-md bg-secondary px-3 py-2 text-sm disabled:opacity-50">Start camera pair capture</button>
+          <button type="button" disabled={workflowBusy} onClick={() => runWorkflow(() => api.imuAlignmentCameraCapture(false), "Camera pair capture stopped")} className="w-full rounded-md bg-secondary px-3 py-2 text-sm disabled:opacity-50">Stop camera pair capture</button>
+          <button type="button" disabled={workflowBusy} onClick={() => runWorkflow(api.imuAlignmentFitCamera, "Camera fit completed")} className="w-full rounded-md bg-secondary px-3 py-2 text-sm disabled:opacity-50">Fit camera alignment</button>
+          <button type="button" disabled={workflowBusy} onClick={() => runWorkflow(api.imuAlignmentFinalize, "Evidence-based alignment saved")} className="w-full rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50">Finalize verified alignment</button>
+          <button type="button" disabled={workflowBusy} onClick={() => runWorkflow(api.imuAlignmentReset, "Measurements reset")} className="w-full rounded-md border px-3 py-2 text-sm disabled:opacity-50">Reset measurements</button>
+          <button type="button" disabled={workflowBusy} onClick={refreshWorkflow} className="w-full rounded-md border px-3 py-2 text-sm disabled:opacity-50">Refresh workflow status</button>
+          {workflowMessage && <p role="status" aria-live="polite" className={`break-words text-xs ${workflowError ? "text-destructive" : "text-green-600"}`}>{workflowMessage}</p>}
+        </div>
+
+        <div className="space-y-2 rounded-md border p-3">
+          <div className="text-sm font-medium">Celestial pointing</div>
+          <Reading label="Physical camera alignment" value={physicalCameraVerified ? "Verified" : "Not verified"} />
+          <Reading label="Camera timing evidence" value={timingLabel} />
+          <Reading label="Propagation camera alignment" value={propagationAlignmentVerified ? "Verified" : "Disabled"} />
+          <div
+            role="status"
+            aria-live="polite"
+            className={`text-xs font-semibold ${
+              propagationReady ? "text-green-600" : "text-amber-500"
+            }`}
+          >
+            {pointingValid
+              ? propagationReady
+                ? "IMU propagation active"
+                : "IMU propagation locked"
+              : "Waiting for plate solve"}
+          </div>
+          <Reading
+            label="RA (J2000)"
+            value={pointingValid ? formatRa(pointing.ra_deg) : "?"}
+          />
+          <Reading
+            label="Dec (J2000)"
+            value={pointingValid ? formatDec(pointing.dec_deg) : "?"}
+          />
+          <Reading
+            label="Last plate solve"
+            value={
+              pointingValid && typeof pointing.solve_age_s === "number" &&
+              Number.isFinite(pointing.solve_age_s)
+                ? `${pointing.solve_age_s.toFixed(1)} s ago`
+                : "Unavailable"
+            }
+          />
+          <p className="text-xs text-muted-foreground">
+            A plate solve establishes the celestial coordinates. Verified IMU
+            motion may update RA/Dec between solves; a new plate solve reanchors
+            the pointing.
+          </p>
+          {!propagationReady && (
+            <div className="rounded-md border border-amber-500/40 bg-amber-500/5 p-2">
+              <div className="text-xs font-semibold text-amber-500">
+                CELESTIAL PROPAGATION LOCKED
+              </div>
+              <div className="mt-1 text-[11px] leading-snug text-muted-foreground">
+                Requires a valid plate-solve anchor, verified sensor and camera
+                alignment, and physically verified exposure-midpoint timing.
+                IMU yaw can drift because this sensor has no magnetometer.
+              </div>
+            </div>
+          )}
+        </div>
+
+        {imu && (
+          <div className="space-y-1 border-t pt-2">
+            <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              IMU health
+            </div>
+            <Reading
+              label="Reference"
+              value={imu.reference_initialized ? "Initialized" : "Waiting"}
+            />
+            <Reading
+              label="Sample age"
+              value={
+                Number.isFinite(imu.sample_age_s)
+                  ? `${imu.sample_age_s.toFixed(3)} s`
+                  : "?"
+              }
+            />
+            <Reading
+              label="Gyroscope calibration"
+              value={calibrating ? "In progress" : "Stationary calibration available"}
+            />
+          </div>
+        )}
+
+        {!imu && (
+          <div className="text-sm text-muted-foreground">
+            IMU unavailable. A valid plate solve can still provide RA/Dec.
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
