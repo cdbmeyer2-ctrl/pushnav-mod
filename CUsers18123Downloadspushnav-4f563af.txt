@@ -1,0 +1,1892 @@
+C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\web> $root = "C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1"
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\web> $py = "$root\.venv\Scripts\python.exe"
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\web>
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\web> @'
+>> from pathlib import Path
+>>
+>> root = Path(r"C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1")
+>>
+>> targets = [
+>>     root / "web/src/components/ImuStatus.tsx",
+>>     root / "python/evf/imu/alignment_workflow.py",
+>> ]
+>>
+>> for path in targets:
+>>     print(f"\n{'='*80}\n{path}\n{'='*80}")
+>>     if path.exists():
+>>         lines = path.read_text(encoding="utf-8-sig").splitlines()
+>>         for i, line in enumerate(lines, 1):
+>>             print(f"{i}: {line}")
+>>     else:
+>>         print("NOT FOUND")
+>>
+>> print("\n========== CALIBRATION API ROUTES ==========")
+>> for path in (root / "python/evf").rglob("*.py"):
+>>     if any(x in path.parts for x in (".venv", "__pycache__", "backup")):
+>>         continue
+>>     try:
+>>         lines = path.read_text(encoding="utf-8-sig").splitlines()
+>>     except Exception:
+>>         continue
+>>     matches = [(i, line) for i, line in enumerate(lines, 1)
+>>                if any(term in line.lower() for term in
+>>                       ("imu/calibrate", "alignment", "camera-pair", "camera_pair",
+>>                        "sweep", "stationary"))]
+>>     if matches:
+>>         print(f"\n--- {path.relative_to(root)} ---")
+>>         for i, line in matches:
+>>             print(f"{i}: {line.strip()}")
+>> '@ | & $py -
+
+================================================================================
+C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\web\src\components\ImuStatus.tsx
+================================================================================
+1: import { useEffect, useState } from "react";
+2: import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+3: import { api } from "@/lib/api";
+4: import type { EnginePayload } from "@/lib/types";
+5:
+6: interface Props {
+7:   state: EnginePayload;
+8: }
+9:
+10: function formatRa(degrees: number): string {
+11:   if (!Number.isFinite(degrees)) return "?";
+12:   let tenths = Math.round((((degrees % 360) + 360) % 360) * 2400);
+13:   tenths %= 864000;
+14:   const hours = Math.floor(tenths / 36000);
+15:   tenths %= 36000;
+16:   const minutes = Math.floor(tenths / 600);
+17:   tenths %= 600;
+18:   const seconds = Math.floor(tenths / 10);
+19:   const decimal = tenths % 10;
+20:   return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}.${decimal}`;
+21: }
+22:
+23: function formatDec(degrees: number): string {
+24:   if (!Number.isFinite(degrees) || degrees < -90 || degrees > 90) return "?";
+25:   const sign = degrees < 0 ? "-" : "+";
+26:   let tenths = Math.round(Math.abs(degrees) * 36000);
+27:   const wholeDegrees = Math.floor(tenths / 36000);
+28:   tenths %= 36000;
+29:   const minutes = Math.floor(tenths / 600);
+30:   tenths %= 600;
+31:   const seconds = Math.floor(tenths / 10);
+32:   const decimal = tenths % 10;
+33:   return `${sign}${String(wholeDegrees).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}.${decimal}`;
+34: }
+35:
+36: function Reading({ label, value }: { label: string; value: string }) {
+37:   return (
+38:     <div className="flex items-center justify-between gap-3">
+39:       <span className="text-sm text-muted-foreground">{label}</span>
+40:       <span className="text-sm font-mono tabular-nums">{value}</span>
+41:     </div>
+42:   );
+43: }
+44:
+45: export function ImuStatus({ state }: Props) {
+46:   const imu = state.imu?.available ? state.imu : null;
+47:   const alignment = state.imu_alignment;
+48:   const [calibrating, setCalibrating] = useState(false);
+49:   const [calibrationMessage, setCalibrationMessage] = useState("");
+50:   const [calibrationError, setCalibrationError] = useState(false);
+51:   const [workflowBusy, setWorkflowBusy] = useState(false);
+52:   const [workflowMessage, setWorkflowMessage] = useState("");
+53:   const [workflowError, setWorkflowError] = useState(false);
+54:   const [workflowStatus, setWorkflowStatus] = useState<Record<string, unknown>>({});
+55:   useEffect(() => {
+56:     let mounted = true;
+57:     api.imuAlignmentWorkflowStatus().then((status) => {
+58:       if (mounted) setWorkflowStatus(status);
+59:     }).catch((error: unknown) => {
+60:       if (!mounted) return;
+61:       setWorkflowError(true);
+62:       setWorkflowMessage(error instanceof Error ? error.message : "Could not read calibration workflow.");
+63:     });
+64:     return () => { mounted = false; };
+65:   }, []);
+66:
+67:   async function calibrateStationaryGyro() {
+68:     if (!imu || calibrating) return;
+69:     setCalibrating(true);
+70:     setCalibrationMessage("");
+71:     setCalibrationError(false);
+72:     try {
+73:       await api.calibrateImuStationary();
+74:       setCalibrationMessage("Gyroscope calibration saved successfully.");
+75:     } catch (error) {
+76:       setCalibrationError(true);
+77:       setCalibrationMessage(
+78:         error instanceof Error ? error.message : "Gyroscope calibration failed.",
+79:       );
+80:     } finally {
+81:       setCalibrating(false);
+82:     }
+83:   }
+84:
+85:   async function refreshWorkflow() {
+86:     try {
+87:       setWorkflowStatus(await api.imuAlignmentWorkflowStatus());
+88:     } catch (error) {
+89:       setWorkflowError(true);
+90:       setWorkflowMessage(error instanceof Error ? error.message : "Could not read calibration workflow.");
+91:     }
+92:   }
+93:
+94:   async function runWorkflow(action: () => Promise<void>, success: string) {
+95:     if (workflowBusy) return;
+96:     setWorkflowBusy(true);
+97:     setWorkflowMessage("");
+98:     setWorkflowError(false);
+99:     try {
+100:       await action();
+101:       await refreshWorkflow();
+102:       setWorkflowMessage(success);
+103:     } catch (error) {
+104:       setWorkflowError(true);
+105:       setWorkflowMessage(error instanceof Error ? error.message : "Calibration action failed.");
+106:     } finally {
+107:       setWorkflowBusy(false);
+108:     }
+109:   }
+110:
+111:   const pointing = state.pointing;
+112:   const pointingValid = Boolean(
+113:     pointing?.valid &&
+114:     Number.isFinite(pointing.ra_deg) &&
+115:     Number.isFinite(pointing.dec_deg) &&
+116:     pointing.dec_deg >= -90 &&
+117:     pointing.dec_deg <= 90
+118:   );
+119:   const sensorVerified = alignment?.sensor_mapping_status === "VERIFIED";
+120:   const cameraVerified = alignment?.camera_alignment_status === "VERIFIED";
+121:   const timingVerified =
+122:     alignment?.camera_timing_status === "VERIFIED_EXPOSURE_MIDPOINT";
+123:   const physicalCameraVerified =
+124:     alignment?.camera_physical_alignment_status === "VERIFIED";
+125:   const propagationAlignmentVerified =
+126:     alignment?.camera_propagation_alignment_status === "VERIFIED";
+127:   const timingLabel = timingVerified
+128:     ? "Verified exposure midpoint"
+129:     : alignment?.camera_timing_status === "STATIONARY_CAPTURE_ONLY"
+130:       ? "Stationary captures only"
+131:       : "Unverified";  const propagationReady =
+132:     Boolean(alignment?.celestial_propagation_enabled) &&
+133:     sensorVerified &&
+134:     cameraVerified &&
+135:     timingVerified &&
+136:     pointingValid;
+137:
+138:   return (
+139:     <Card>
+140:       <CardHeader>
+141:         <CardTitle className="text-primary flex items-center justify-between">
+142:           IMU Status
+143:           <span className={`text-xs font-normal ${imu ? "text-green-500" : "text-muted-foreground"}`}>
+144:             {imu ? "Receiving data" : "Unavailable"}
+145:           </span>
+146:         </CardTitle>
+147:       </CardHeader>
+148:       <CardContent className="space-y-3">
+149:         <div className="space-y-2 rounded-md border p-3">
+150:           <div className="text-sm font-medium">Gyroscope calibration</div>
+151:           <p className="text-xs text-muted-foreground">
+152:             Place the telescope on a stable surface and keep it completely
+153:             stationary during calibration. Recent IMU samples measure and save
+154:             the gyroscope bias.
+155:           </p>
+156:           <button
+157:             type="button"
+158:             onClick={calibrateStationaryGyro}
+159:             disabled={!imu || calibrating}
+160:             className="w-full rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
+161:           >
+162:             {calibrating ? "Calibrating..." : "Calibrate gyroscope"}
+163:           </button>
+164:           {calibrationMessage && (
+165:             <p role="status" aria-live="polite" className={`break-words text-xs ${
+166:               calibrationError ? "text-destructive" : "text-green-600"
+167:             }`}>
+168:               {calibrationMessage}
+169:             </p>
+170:           )}
+171:         </div>
+172:
+173:         <div className="space-y-2 rounded-md border p-3">
+174:           <div className="text-sm font-medium">Evidence-based physical alignment</div>
+175:           <Reading label="Mount-motion sweeps" value={String(workflowStatus.sensor_sweep_count ?? 0)} />
+176:           <Reading label="Camera/IMU pairs" value={String(workflowStatus.camera_pair_count ?? 0)} />
+177:           <Reading label="Pair capture" value={workflowStatus.camera_capture_active ? "Active" : "Stopped"} />
+178:           <p className="text-xs text-muted-foreground">
+179:             Perform deliberate sweeps in both directions for altitude and azimuth.
+180:             Fit sensor axes first. Then enable camera-pair capture, move to several
+181:             different telescope positions, and wait for successful plate solves.
+182:           </p>
+183:           <div className="grid grid-cols-2 gap-2">
+184:             <button type="button" disabled={workflowBusy || !imu} onClick={() => runWorkflow(() => api.imuAlignmentStartSweep("altitude", 1), "Positive altitude sweep started")} className="rounded-md border px-2 py-2 text-xs disabled:opacity-50">Start + vertical sweep</button>
+185:             <button type="button" disabled={workflowBusy || !imu} onClick={() => runWorkflow(() => api.imuAlignmentStartSweep("altitude", -1), "Negative altitude sweep started")} className="rounded-md border px-2 py-2 text-xs disabled:opacity-50">Start − altitude</button>
+186:             <button type="button" disabled={workflowBusy || !imu} onClick={() => runWorkflow(() => api.imuAlignmentStartSweep("azimuth", 1), "Positive azimuth sweep started")} className="rounded-md border px-2 py-2 text-xs disabled:opacity-50">Start + horizontal sweep</button>
+187:             <button type="button" disabled={workflowBusy || !imu} onClick={() => runWorkflow(() => api.imuAlignmentStartSweep("azimuth", -1), "Negative azimuth sweep started")} className="rounded-md border px-2 py-2 text-xs disabled:opacity-50">Start − azimuth</button>
+188:           </div>
+189:           <button type="button" disabled={workflowBusy} onClick={() => runWorkflow(api.imuAlignmentFinishSweep, "Sweep recorded")} className="w-full rounded-md bg-secondary px-3 py-2 text-sm disabled:opacity-50">Finish current sweep</button>
+190:           <button type="button" disabled={workflowBusy} onClick={() => runWorkflow(api.imuAlignmentFitSensor, "Sensor fit applied")} className="w-full rounded-md bg-secondary px-3 py-2 text-sm disabled:opacity-50">Fit sensor axes</button>
+191:           <button type="button" disabled={workflowBusy} onClick={() => runWorkflow(() => api.imuAlignmentCameraCapture(true), "Camera pair capture enabled")} className="w-full rounded-md bg-secondary px-3 py-2 text-sm disabled:opacity-50">Start camera pair capture</button>
+192:           <button type="button" disabled={workflowBusy} onClick={() => runWorkflow(() => api.imuAlignmentCameraCapture(false), "Camera pair capture stopped")} className="w-full rounded-md bg-secondary px-3 py-2 text-sm disabled:opacity-50">Stop camera pair capture</button>
+193:           <button type="button" disabled={workflowBusy} onClick={() => runWorkflow(api.imuAlignmentFitCamera, "Camera fit completed")} className="w-full rounded-md bg-secondary px-3 py-2 text-sm disabled:opacity-50">Fit camera alignment</button>
+194:           <button type="button" disabled={workflowBusy} onClick={() => runWorkflow(api.imuAlignmentFinalize, "Evidence-based alignment saved")} className="w-full rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50">Finalize verified alignment</button>
+195:           <button type="button" disabled={workflowBusy} onClick={() => runWorkflow(api.imuAlignmentReset, "Measurements reset")} className="w-full rounded-md border px-3 py-2 text-sm disabled:opacity-50">Reset measurements</button>
+196:           <button type="button" disabled={workflowBusy} onClick={refreshWorkflow} className="w-full rounded-md border px-3 py-2 text-sm disabled:opacity-50">Refresh workflow status</button>
+197:           {workflowMessage && <p role="status" aria-live="polite" className={`break-words text-xs ${workflowError ? "text-destructive" : "text-green-600"}`}>{workflowMessage}</p>}
+198:         </div>
+199:
+200:         <div className="space-y-2 rounded-md border p-3">
+201:           <div className="text-sm font-medium">Celestial pointing</div>
+202:           <Reading label="Physical camera alignment" value={physicalCameraVerified ? "Verified" : "Not verified"} />
+203:           <Reading label="Camera timing evidence" value={timingLabel} />
+204:           <Reading label="Propagation camera alignment" value={propagationAlignmentVerified ? "Verified" : "Disabled"} />
+205:           <div
+206:             role="status"
+207:             aria-live="polite"
+208:             className={`text-xs font-semibold ${
+209:               propagationReady ? "text-green-600" : "text-amber-500"
+210:             }`}
+211:           >
+212:             {pointingValid
+213:               ? propagationReady
+214:                 ? "IMU propagation active"
+215:                 : "IMU propagation locked"
+216:               : "Waiting for plate solve"}
+217:           </div>
+218:           <Reading
+219:             label="RA (J2000)"
+220:             value={pointingValid ? formatRa(pointing.ra_deg) : "?"}
+221:           />
+222:           <Reading
+223:             label="Dec (J2000)"
+224:             value={pointingValid ? formatDec(pointing.dec_deg) : "?"}
+225:           />
+226:           <Reading
+227:             label="Last plate solve"
+228:             value={
+229:               pointingValid && typeof pointing.solve_age_s === "number" &&
+230:               Number.isFinite(pointing.solve_age_s)
+231:                 ? `${pointing.solve_age_s.toFixed(1)} s ago`
+232:                 : "Unavailable"
+233:             }
+234:           />
+235:           <p className="text-xs text-muted-foreground">
+236:             A plate solve establishes the celestial coordinates. Verified IMU
+237:             motion may update RA/Dec between solves; a new plate solve reanchors
+238:             the pointing.
+239:           </p>
+240:           {!propagationReady && (
+241:             <div className="rounded-md border border-amber-500/40 bg-amber-500/5 p-2">
+242:               <div className="text-xs font-semibold text-amber-500">
+243:                 CELESTIAL PROPAGATION LOCKED
+244:               </div>
+245:               <div className="mt-1 text-[11px] leading-snug text-muted-foreground">
+246:                 Requires a valid plate-solve anchor, verified sensor and camera
+247:                 alignment, and physically verified exposure-midpoint timing.
+248:                 IMU yaw can drift because this sensor has no magnetometer.
+249:               </div>
+250:             </div>
+251:           )}
+252:         </div>
+253:
+254:         {imu && (
+255:           <div className="space-y-1 border-t pt-2">
+256:             <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+257:               IMU health
+258:             </div>
+259:             <Reading
+260:               label="Reference"
+261:               value={imu.reference_initialized ? "Initialized" : "Waiting"}
+262:             />
+263:             <Reading
+264:               label="Sample age"
+265:               value={
+266:                 Number.isFinite(imu.sample_age_s)
+267:                   ? `${imu.sample_age_s.toFixed(3)} s`
+268:                   : "?"
+269:               }
+270:             />
+271:             <Reading
+272:               label="Gyroscope calibration"
+273:               value={calibrating ? "In progress" : "Stationary calibration available"}
+274:             />
+275:           </div>
+276:         )}
+277:
+278:         {!imu && (
+279:           <div className="text-sm text-muted-foreground">
+280:             IMU unavailable. A valid plate solve can still provide RA/Dec.
+281:           </div>
+282:         )}
+283:       </CardContent>
+284:     </Card>
+285:   );
+286: }
+
+================================================================================
+C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\python\evf\imu\alignment_workflow.py
+================================================================================
+1: """Evidence-based calibration workflow for the PushNav telescope IMU."""
+2:
+3: from __future__ import annotations
+4:
+5: from dataclasses import dataclass
+6: import math
+7: import json
+8: from pathlib import Path
+9: import threading
+10: import time
+11:
+12: import numpy as np
+13:
+14: from evf.imu.alignment_calibration import (
+15:     camera_from_telescope_from_pairs,
+16:     sensor_to_telescope_from_sweep_axes,
+17: )
+18: from evf.solver.sync import orientation_from_radec_roll
+19:
+20:
+21: @dataclass(frozen=True)
+22: class SensorSweep:
+23:     axis: str
+24:     direction: int
+25:     sensor_axis: tuple[float, float, float]
+26:     sample_count: int
+27:     duration_s: float
+28:     integrated_angle_deg: float
+29:     gyro_noise_dps: float
+30:     started_at: float
+31:     finished_at: float
+32:
+33:
+34: @dataclass(frozen=True)
+35: class CameraPair:
+36:     frame_id: int
+37:     frame_timestamp: float
+38:     device_time_us: int
+39:     quaternion: tuple[float, float, float, float]
+40:     camera_to_sky: tuple[tuple[float, float, float], ...]
+41:     timestamp_quality: str = "untrusted"
+42:     clock_sync_verified: bool = False
+43:     timing_uncertainty_s: float | None = None
+44:     timestamp_source: str = "untrusted"
+45:     exposure_midpoint_verified: bool = False
+46:     evidence_origin: str = "untrusted"
+47:     stationary_evidence: dict | None = None
+48:
+49:
+50: class ImuAlignmentWorkflow:
+51:     """Collect and validate actual physical alignment measurements."""
+52:
+53:     MIN_SWEEP_SAMPLES = 50
+54:     MIN_SWEEP_ANGLE_DEG = 8.0
+55:     MIN_SWEEP_DURATION_S = 1.0
+56:     MAX_SWEEP_DURATION_S = 30.0
+57:     MAX_SWEEP_NOISE_DPS = 3.0
+58:     MIN_CAMERA_PAIRS = 3
+59:     MAX_SENSOR_RMS_DEG = 5.0
+60:     MAX_CAMERA_RMS_DEG = 3.0
+61:     MIN_CAMERA_PAIR_SEPARATION_DEG = 5.0
+62:     # A callback-centered stillness window is an alternative physical-fit
+63:     # method only. It never establishes exposure timing.
+64:     STATIONARY_WINDOW_HALF_WIDTH_S = 0.75
+65:     STATIONARY_MIN_SAMPLES = 80
+66:     STATIONARY_MAX_SAMPLE_GAP_S = 0.050
+67:     STATIONARY_MAX_ORIENTATION_EXCURSION_DEG = 0.35
+68:     STATIONARY_MAX_CURRENT_SAMPLE_AGE_S = 0.20
+69:     STATIONARY_MAX_FRAME_AGE_S = 5.0
+70:
+71:     def __init__(self, service):
+72:         self.service = service
+73:         self._lock = threading.RLock()
+74:         self._active_sweep = None
+75:         self._sweeps = []
+76:         self._camera_pairs = []
+77:         self._sensor_fit = None
+78:         self._camera_fit = None
+79:
+80:     @staticmethod
+81:     def _timing_is_verified(item) -> bool:
+82:         """Only accept independently verified exposure-midpoint timestamps."""
+83:         uncertainty = getattr(item, "timing_uncertainty_s", None)
+84:         try:
+85:             uncertainty = float(uncertainty)
+86:         except (TypeError, ValueError):
+87:             return False
+88:         return bool(
+89:             getattr(item, "timestamp_quality", "untrusted") == "exposure_midpoint"
+90:             and getattr(item, "clock_sync_verified", False) is True
+91:             and getattr(item, "exposure_midpoint_verified", False) is True
+92:             and getattr(item, "evidence_origin", "untrusted") == "physical"
+93:             and math.isfinite(uncertainty)
+94:             and 0.0 <= uncertainty <= 0.010
+95:         )
+96:
+97:
+98:
+99:     def _stationary_capture_evidence(self, frame_timestamp: float, frame_metadata):
+100:         """Validate stationary camera evidence using the Arduino timebase.
+101:
+102:         Windows receipt timestamps may be bursty because serial packets arrive
+103:         in batches. Sample continuity and coverage are therefore measured using
+104:         unwrapped Arduino device timestamps.
+105:
+106:         Camera callback time is mapped to the Arduino timeline using the
+107:         existing minimum-observed serial receipt offset. This is approximate
+108:         callback alignment, not exposure-midpoint evidence.
+109:         """
+110:         import math
+111:         import time
+112:         import numpy as np
+113:         from evf.imu.clock_sync import map_host_time_to_device_us
+114:
+115:         def reject(reason):
+116:             self._last_stationary_rejection = reason
+117:             return None
+118:
+119:         self._last_stationary_rejection = None
+120:         service = self.service
+121:
+122:         if service is None:
+123:             return reject("IMU service is unavailable")
+124:
+125:         stream = getattr(service, "stream", None)
+126:         if stream is None or getattr(stream, "history", None) is None:
+127:             return reject("IMU device-time history is unavailable for callback timing")
+128:
+129:         if (
+130:             getattr(frame_metadata, "timestamp_quality", "untrusted") != "callback"
+131:             or getattr(frame_metadata, "timestamp_source", "")
+132:             != "directshow_sample_callback_qpc"
+133:             or getattr(frame_metadata, "clock_sync_verified", False) is not True
+134:             or getattr(frame_metadata, "exposure_midpoint_verified", False) is True
+135:         ):
+136:             return reject("camera callback timing provenance is not qualified")
+137:
+138:         try:
+139:             timestamp = float(frame_timestamp)
+140:         except (TypeError, ValueError, OverflowError):
+141:             return reject("camera callback timing timestamp is invalid")
+142:
+143:         if not math.isfinite(timestamp):
+144:             return reject("camera callback timing timestamp is not finite")
+145:
+146:         now = time.monotonic()
+147:         frame_age = now - timestamp
+148:
+149:         if frame_age < -0.05:
+150:             return reject(
+151:                 f"camera callback timing is in the future ({-frame_age:.3f}s)"
+152:             )
+153:
+154:         if frame_age > self.STATIONARY_MAX_FRAME_AGE_S:
+155:             return reject(
+156:                 f"camera callback is too old ({frame_age:.3f}s)"
+157:             )
+158:
+159:         history = stream.history
+160:         records = tuple(history.snapshot())
+161:
+162:         if not records:
+163:             return reject("no raw Arduino device-time samples are available")
+164:
+165:         latest_record = history.latest()
+166:         if latest_record is None:
+167:             return reject("no latest Arduino sample is available")
+168:
+169:         latest_age = now - float(latest_record.received_at_monotonic)
+170:
+171:         if not 0.0 <= latest_age <= self.STATIONARY_MAX_CURRENT_SAMPLE_AGE_S:
+172:             return reject(
+173:                 f"latest IMU sample is stale ({latest_age:.3f}s)"
+174:             )
+175:
+176:         # Measure the observed variation in serial receipt offset across the
+177:         # same last 256 batch endpoints used by the clock mapper.
+178:         endpoints = {}
+179:         for record in records:
+180:             endpoints[record.batch_id] = record
+181:
+182:         recent_endpoints = list(endpoints.values())[-256:]
+183:
+184:         offsets = [
+185:             float(record.received_at_monotonic)
+186:             - int(record.device_time_us) / 1_000_000.0
+187:             for record in recent_endpoints
+188:         ]
+189:
+190:         if not offsets or not all(math.isfinite(v) for v in offsets):
+191:             return reject("Arduino-to-host clock mapping is unavailable")
+192:
+193:         offset_span_s = max(offsets) - min(offsets)
+194:
+195:         # A large offset spread makes camera-to-device alignment too uncertain.
+196:         if offset_span_s > 0.250:
+197:             return reject(
+198:                 "Arduino-to-host clock mapping is too variable "
+199:                 f"({offset_span_s * 1000.0:.1f} ms)"
+200:             )
+201:
+202:         target_device_us = map_host_time_to_device_us(
+203:             records,
+204:             timestamp,
+205:             max_batches=256,
+206:         )
+207:
+208:         if target_device_us is None:
+209:             return reject(
+210:                 "camera callback timing could not be mapped to Arduino device time"
+211:             )
+212:
+213:         # Expand the stationary window by observed clock-offset variation.
+214:         # This accounts for uncertainty in where the callback falls within
+215:         # the serial receipt-latency range without weakening sample-gap tests.
+216:         base_half_width_s = float(self.STATIONARY_WINDOW_HALF_WIDTH_S)
+217:         effective_half_width_s = base_half_width_s + offset_span_s
+218:
+219:         uncertainty_us = int(round(offset_span_s * 1_000_000.0))
+220:         half_width_us = int(round(effective_half_width_s * 1_000_000.0))
+221:
+222:         window_start_device_us = target_device_us - half_width_us
+223:         window_end_device_us = target_device_us + half_width_us
+224:
+225:         # Select estimator orientations by their original Arduino timestamps.
+226:         orientation_history = tuple(
+227:             getattr(service, "orientation_history", ())
+228:         )
+229:
+230:         samples = sorted(
+231:             (
+232:                 item for item in orientation_history
+233:                 if window_start_device_us
+234:                 <= int(item.device_time_us)
+235:                 <= window_end_device_us
+236:             ),
+237:             key=lambda item: int(item.device_time_us),
+238:         )
+239:
+240:         if len(samples) < self.STATIONARY_MIN_SAMPLES:
+241:             return reject(
+242:                 f"only {len(samples)} initialized-window samples; "
+243:                 f"{self.STATIONARY_MIN_SAMPLES} required"
+244:             )
+245:
+246:         sample_times_us = [
+247:             int(item.device_time_us) for item in samples
+248:         ]
+249:
+250:         # Coverage and gaps are measured in Arduino microseconds, not
+251:         # Windows read/receipt timestamps.
+252:         if (
+253:             sample_times_us[0]
+254:             > window_start_device_us
+255:             + int(self.STATIONARY_MAX_SAMPLE_GAP_S * 1_000_000)
+256:         ):
+257:             return reject(
+258:                 "missing Arduino IMU coverage before camera callback timing"
+259:             )
+260:
+261:         if (
+262:             sample_times_us[-1]
+263:             < window_end_device_us
+264:             - int(self.STATIONARY_MAX_SAMPLE_GAP_S * 1_000_000)
+265:         ):
+266:             return reject(
+267:                 "missing Arduino IMU coverage after camera callback timing"
+268:             )
+269:
+270:         maximum_gap_us = max(
+271:             (
+272:                 later - earlier
+273:                 for earlier, later in zip(
+274:                     sample_times_us, sample_times_us[1:]
+275:                 )
+276:             ),
+277:             default=0,
+278:         )
+279:
+280:         maximum_gap_s = maximum_gap_us / 1_000_000.0
+281:
+282:         if maximum_gap_s > self.STATIONARY_MAX_SAMPLE_GAP_S:
+283:             return reject(
+284:                 "Arduino IMU sample gap too large "
+285:                 f"({maximum_gap_s * 1000.0:.1f} ms)"
+286:             )
+287:
+288:         continuity_ids = {
+289:             int(item.continuity_id) for item in samples
+290:         }
+291:
+292:         if len(continuity_ids) != 1:
+293:             return reject(
+294:                 "IMU continuity changed during stationary device-time window"
+295:             )
+296:
+297:         if any(
+298:             getattr(item.attitude, "reference_initialized", False) is not True
+299:             for item in samples
+300:         ):
+301:             return reject(
+302:                 "one or more IMU orientations are uninitialized"
+303:             )
+304:
+305:         quaternions = []
+306:
+307:         for item in samples:
+308:             try:
+309:                 q = np.asarray(item.quaternion, dtype=float)
+310:             except (TypeError, ValueError, AttributeError):
+311:                 return reject("invalid IMU quaternion in stationary window")
+312:
+313:             if q.shape != (4,) or not np.isfinite(q).all():
+314:                 return reject("non-finite IMU quaternion in stationary window")
+315:
+316:             norm = float(np.linalg.norm(q))
+317:
+318:             if not 0.9 <= norm <= 1.1:
+319:                 return reject(
+320:                     f"IMU quaternion norm outside tolerance ({norm:.4f})"
+321:                 )
+322:
+323:             quaternions.append(q / norm)
+324:
+325:         reference = quaternions[len(quaternions) // 2]
+326:         excursions = []
+327:
+328:         for q in quaternions:
+329:             dot = abs(float(np.dot(reference, q)))
+330:             angle = math.degrees(
+331:                 2.0 * math.acos(float(np.clip(dot, -1.0, 1.0)))
+332:             )
+333:             excursions.append(angle)
+334:
+335:         maximum_excursion = max(excursions, default=float("inf"))
+336:
+337:         if (
+338:             maximum_excursion
+339:             > self.STATIONARY_MAX_ORIENTATION_EXCURSION_DEG
+340:         ):
+341:             return reject(
+342:                 "telescope moved too much during stationary window: "
+343:                 f"{maximum_excursion:.3f} degrees; "
+344:                 f"limit {self.STATIONARY_MAX_ORIENTATION_EXCURSION_DEG:.3f}"
+345:             )
+346:
+347:         return {
+348:             "method": "stationary_imu_window",
+349:             "window_start_monotonic": (
+350:                 timestamp - effective_half_width_s
+351:             ),
+352:             "window_end_monotonic": (
+353:                 timestamp + effective_half_width_s
+354:             ),
+355:             "window_duration_s": 2.0 * effective_half_width_s,
+356:             "sample_count": int(len(samples)),
+357:             "maximum_sample_gap_s": float(maximum_gap_s),
+358:             "maximum_orientation_excursion_deg": float(maximum_excursion),
+359:             "continuity_id": int(next(iter(continuity_ids))),
+360:             "continuity_verified": True,
+361:             "window_coverage_verified": True,
+362:             "exposure_time_established": False,
+363:             "timestamp_quality": "callback",
+364:             "timestamp_source": "directshow_sample_callback_qpc",
+365:             "target_device_time_us": int(target_device_us),
+366:             "window_start_device_time_us": int(window_start_device_us),
+367:             "window_end_device_time_us": int(window_end_device_us),
+368:             "clock_mapping_offset_span_s": float(offset_span_s),
+369:             "clock_mapping_uncertainty_us": int(uncertainty_us),
+370:             "sample_timebase": "arduino_device_time_us",
+371:         }
+372:
+373:
+374:
+375:     def status(self):
+376:         with self._lock:
+377:             pair_modes = [
+378:                 "exposure_midpoint" if self._timing_is_verified(item)
+379:                 else "stationary_capture" if item.stationary_evidence is not None
+380:                 else "untrusted"
+381:                 for item in self._camera_pairs
+382:             ]
+383:             compatible_modes = len(set(pair_modes)) <= 1
+384:             pairs_qualified = all(mode != "untrusted" for mode in pair_modes)
+385:             capture_mode = (
+386:                 pair_modes[0] if pair_modes and compatible_modes
+387:                 else "mixed" if pair_modes else None
+388:             )
+389:             return {
+390:                 "active_sweep": (
+391:                     {
+392:                         "axis": self._active_sweep["axis"],
+393:                         "direction": self._active_sweep["direction"],
+394:                         "elapsed_s": max(
+395:                             0.0, time.monotonic() - self._active_sweep["started_at"]
+396:                         ),
+397:                     }
+398:                     if self._active_sweep else None
+399:                 ),
+400:                 "sensor_sweep_count": (
+401:                     len(self._sweeps) if self._sweeps
+402:                     else int((self._sensor_fit or {}).get("sweep_count", 0))
+403:                 ),
+404:                 "sensor_sweeps": (
+405:                     [
+406:                         {
+407:                             "index": index,
+408:                             "axis": item.axis,
+409:                             "direction": item.direction,
+410:                             "sensor_axis": list(item.sensor_axis),
+411:                             "sample_count": item.sample_count,
+412:                             "duration_s": item.duration_s,
+413:                             "integrated_angle_deg": item.integrated_angle_deg,
+414:                             "gyro_noise_dps": item.gyro_noise_dps,
+415:                         }
+416:                         for index, item in enumerate(self._sweeps)
+417:                     ]
+418:                     if self._sweeps else [
+419:                         {"index": index, **item}
+420:                         for index, item in enumerate(
+421:                             (self._sensor_fit or {}).get("sweeps", [])
+422:                         )
+423:                     ]
+424:                 ),
+425:                 "camera_pair_count": len(self._camera_pairs),
+426:                 "last_camera_pair_rejection": getattr(self, "_last_camera_pair_rejection", None),
+427:                 "last_stationary_rejection": getattr(self, "_last_stationary_rejection", None),
+428:                 "camera_fit_error": getattr(self, "_camera_fit_error", None),
+429:                 "trusted_camera_pair_count": sum(
+430:                     self._timing_is_verified(item) for item in self._camera_pairs
+431:                 ),
+432:                 "stationary_camera_pair_count": sum(
+433:                     item.stationary_evidence is not None for item in self._camera_pairs
+434:                 ),
+435:                 "camera_pair_capture_mode": capture_mode,
+436:                 "camera_exposure_midpoint_ready": (
+437:                     len(self._camera_pairs) >= self.MIN_CAMERA_PAIRS
+438:                     and all(self._timing_is_verified(item) for item in self._camera_pairs)
+439:                 ),
+440:                 "camera_timing_ready": (
+441:                     len(self._camera_pairs) >= self.MIN_CAMERA_PAIRS
+442:                     and pairs_qualified
+443:                     and compatible_modes
+444:                 ),
+445:                 "sensor_fit": self._sensor_fit,
+446:                 "camera_fit": self._camera_fit,
+447:                 "ready_to_finalize": (
+448:                     self._sensor_fit is not None
+449:                     and self._camera_fit is not None
+450:                     and len(self._camera_pairs) >= self.MIN_CAMERA_PAIRS
+451:                     and pairs_qualified
+452:                     and compatible_modes
+453:                 ),
+454:             }
+455:
+456:
+457:     def remove_sensor_sweep(self, index: int) -> dict:
+458:         """Remove one reviewed sweep and invalidate dependent sensor fit."""
+459:         if isinstance(index, bool) or not isinstance(index, int):
+460:             raise ValueError("Sweep index must be an integer")
+461:
+462:         with self._lock:
+463:             if self._active_sweep is not None:
+464:                 raise RuntimeError("Cannot remove a sweep while a sweep is active")
+465:             if self._camera_pairs:
+466:                 raise RuntimeError(
+467:                     "Cannot remove sensor sweeps after camera pairs exist; "
+468:                     "reset the alignment workflow first"
+469:                 )
+470:             if index < 0 or index >= len(self._sweeps):
+471:                 raise ValueError("Sweep index is out of range")
+472:
+473:             removed = self._sweeps.pop(index)
+474:             self._sensor_fit = None
+475:             self._camera_fit = None
+476:
+477:         return self.status()
+478:
+479:     def start_sensor_sweep(self, axis: str, direction: int):
+480:         axis = str(axis).lower()
+481:         if axis not in ("altitude", "azimuth"):
+482:             raise ValueError("axis must be altitude or azimuth")
+483:         if direction not in (-1, 1):
+484:             raise ValueError("direction must be -1 or +1")
+485:
+486:         if self.service is None or self.service.stream is None:
+487:             raise RuntimeError("IMU stream is not running")
+488:
+489:         with self._lock:
+490:             if self._active_sweep is not None:
+491:                 raise RuntimeError("A sensor sweep is already active")
+492:
+493:             self._active_sweep = {
+494:                 "axis": axis,
+495:                 "direction": int(direction),
+496:                 "started_at": time.monotonic(),
+497:                 "device_start_us": (
+498:                     self.service.stream.history.latest().device_time_us
+499:                     if self.service.stream.history.latest() else None
+500:                 ),
+501:             }
+502:
+503:     def finish_sensor_sweep(self):
+504:         with self._lock:
+505:             active = self._active_sweep
+506:             if active is None:
+507:                 raise RuntimeError("No sensor sweep is active")
+508:             self._active_sweep = None
+509:
+510:         finished = time.monotonic()
+511:         duration = finished - active["started_at"]
+512:         if not self.MIN_SWEEP_DURATION_S <= duration <= self.MAX_SWEEP_DURATION_S:
+513:             raise ValueError(
+514:                 f"Sweep duration must be between "
+515:                 f"{self.MIN_SWEEP_DURATION_S:.0f} and "
+516:                 f"{self.MAX_SWEEP_DURATION_S:.0f} seconds"
+517:             )
+518:
+519:         records = self.service.stream.history.samples_between(
+520:             active["started_at"], finished
+521:         )
+522:         if len(records) < self.MIN_SWEEP_SAMPLES:
+523:             raise ValueError(
+524:                 f"Insufficient sweep samples: {len(records)}; "
+525:                 f"need at least {self.MIN_SWEEP_SAMPLES}"
+526:             )
+527:
+528:         # Use the device clock for integration; receipt timestamps select
+529:         # the capture window but are not substituted for device time.
+530:         records = sorted(records, key=lambda item: item.device_time_us)
+531:         times = np.asarray(
+532:             [item.device_time_us for item in records], dtype=float
+533:         ) / 1_000_000.0
+534:         gyro = np.asarray(
+535:             [item.sample.gyro_dps for item in records], dtype=float
+536:         )
+537:
+538:         if not np.isfinite(gyro).all():
+539:             raise ValueError("Sweep contains non-finite gyro samples")
+540:
+541:         dt = np.diff(times)
+542:         if np.any(dt <= 0) or np.any(dt > 0.1):
+543:             raise ValueError("Sweep has invalid or discontinuous device timestamps")
+544:
+545:         # Use the independently measured stationary gyro calibration. Do not
+546:         # estimate bias from the sweep itself: a telescope still moving at
+547:         # either endpoint would otherwise be mistaken for sensor bias.
+548:         calibration_path = Path(self.service.config_dir) / "imu_calibration.json"
+549:         try:
+550:             with calibration_path.open("r", encoding="utf-8-sig") as handle:
+551:                 calibration = json.load(handle)
+552:             bias = np.asarray(calibration["gyro_bias_dps"], dtype=float)
+553:         except (OSError, ValueError, KeyError, TypeError) as exc:
+554:             raise RuntimeError(
+555:                 "Run stationary gyroscope calibration before axis sweeps"
+556:             ) from exc
+557:         if bias.shape != (3,) or not np.isfinite(bias).all():
+558:             raise ValueError("Saved gyro bias must contain three finite values")
+559:         corrected = gyro - bias
+560:
+561:         edge_count = max(10, len(gyro) // 10)
+562:         edge_magnitudes = np.linalg.norm(
+563:             np.vstack((corrected[:edge_count], corrected[-edge_count:])),
+564:             axis=1,
+565:         )
+566:         if (
+567:             float(np.median(edge_magnitudes)) > 2.0
+568:             or float(np.percentile(edge_magnitudes, 90)) > 5.0
+569:         ):
+570:             raise ValueError(
+571:                 "Keep the telescope stationary at the beginning and end "
+572:                 "of each sweep"
+573:             )
+574:
+575:         magnitudes = np.linalg.norm(corrected, axis=1)
+576:         moving = magnitudes >= 1.0
+577:         if int(np.count_nonzero(moving)) < self.MIN_SWEEP_SAMPLES // 2:
+578:             raise ValueError(
+579:                 "Not enough moving gyro samples; make a deliberate, "
+580:                 "continuous telescope sweep"
+581:             )
+582:
+583:         moving_vectors = corrected[moving]
+584:         # Robustly estimate the signed axis from all moving samples. Reject
+585:         # sweeps that reverse or wander rather than averaging them into a
+586:         # misleading direction.
+587:         axis_vector = np.median(moving_vectors, axis=0)
+588:         axis_norm = float(np.linalg.norm(axis_vector))
+589:         if axis_norm < 1.0:
+590:             raise ValueError("Measured sweep axis is too weak")
+591:
+592:         sensor_axis = (axis_vector * active["direction"]) / axis_norm
+593:         projections = corrected @ sensor_axis
+594:         moving_projection = projections[moving]
+595:         aligned_fraction = float(np.mean(
+596:             moving_projection * active["direction"] > 0.0
+597:         ))
+598:         if aligned_fraction < 0.85:
+599:             raise ValueError(
+600:                 "Sweep direction reversed or was inconsistent; capture one "
+601:                 "continuous motion in the requested direction"
+602:             )
+603:         perpendicular = corrected - projections[:, None] * sensor_axis
+604:         gyro_noise = float(np.median(np.linalg.norm(
+605:             perpendicular[moving], axis=1
+606:         )))
+607:
+608:         if gyro_noise > self.MAX_SWEEP_NOISE_DPS:
+609:             raise ValueError(
+610:                 f"Sweep gyro noise too high ({gyro_noise:.2f} dps)"
+611:             )
+612:
+613:         # Integrate angular speed over device-clock intervals. The measured
+614:         # direction is retained in sensor_axis; the target direction is
+615:         # selected explicitly by the operator.
+616:         # Integrate signed angular velocity projected onto the fitted axis.
+617:         # Keep rate and dt arrays aligned across every timestamp interval.
+618:         signed_rate = projections * active["direction"]
+619:         interval_rate = 0.5 * (signed_rate[:-1] + signed_rate[1:])
+620:         integrated = float(np.sum(np.maximum(interval_rate, 0.0) * dt))
+621:         if integrated < self.MIN_SWEEP_ANGLE_DEG:
+622:             raise ValueError(
+623:                 f"Sweep moved only {integrated:.1f} degrees; "
+624:                 f"need at least {self.MIN_SWEEP_ANGLE_DEG:.0f}"
+625:             )
+626:
+627:         result = SensorSweep(
+628:             axis=active["axis"],
+629:             direction=active["direction"],
+630:             sensor_axis=tuple(float(v) for v in sensor_axis),
+631:             sample_count=len(records),
+632:             duration_s=duration,
+633:             integrated_angle_deg=integrated,
+634:             gyro_noise_dps=gyro_noise,
+635:             started_at=active["started_at"],
+636:             finished_at=finished,
+637:         )
+638:
+639:         with self._lock:
+640:             self._sweeps.append(result)
+641:             self._sensor_fit = None
+642:
+643:         return self.status()
+644:
+645:     def fit_sensor_alignment(self):
+646:         with self._lock:
+647:             sweeps = tuple(self._sweeps)
+648:
+649:         for axis in ("altitude", "azimuth"):
+650:             directions = {
+651:                 item.direction for item in sweeps if item.axis == axis
+652:             }
+653:             if directions != {-1, 1}:
+654:                 raise ValueError(
+655:                     f"Capture both positive and negative {axis} sweeps"
+656:                 )
+657:
+658:         # Positive and negative telescope movements must identify the
+659:         # same canonical sensor axis. A reversed operator movement would
+660:         # otherwise be silently absorbed into the fitted sensor transform.
+661:         for axis in ("altitude", "azimuth"):
+662:             positive = [
+663:                 np.asarray(item.sensor_axis, dtype=float)
+664:                 for item in sweeps
+665:                 if item.axis == axis and item.direction == 1
+666:             ]
+667:             negative = [
+668:                 np.asarray(item.sensor_axis, dtype=float)
+669:                 for item in sweeps
+670:                 if item.axis == axis and item.direction == -1
+671:             ]
+672:
+673:             positive_axis = np.mean(positive, axis=0)
+674:             negative_axis = np.mean(negative, axis=0)
+675:
+676:             positive_norm = float(np.linalg.norm(positive_axis))
+677:             negative_norm = float(np.linalg.norm(negative_axis))
+678:
+679:             if positive_norm < 1e-8 or negative_norm < 1e-8:
+680:                 raise ValueError(
+681:                     f"Insufficient directional consistency for {axis}"
+682:                 )
+683:
+684:             alignment = float(
+685:                 np.dot(
+686:                     positive_axis / positive_norm,
+687:                     negative_axis / negative_norm,
+688:                 )
+689:             )
+690:
+691:             if alignment < 0.90:
+692:                 raise ValueError(
+693:                     f"Positive and negative {axis} sweeps disagree "
+694:                     f"(axis alignment {alignment:.3f}); repeat the "
+695:                     "sweeps in their requested directions"
+696:                 )
+697:
+698:         source = []
+699:         target = []
+700:         for item in sweeps:
+701:             source.append(item.sensor_axis)
+702:             if item.axis == "altitude":
+703:                 # Right-handed telescope frame: raising the aperture is -Y.
+704:                 target.append((0.0, -1.0, 0.0))
+705:             else:
+706:                 # Positive azimuth is CCW viewed from above (+Z).
+707:                 target.append((0.0, 0.0, 1.0))
+708:
+709:         matrix, rms, errors = sensor_to_telescope_from_sweep_axes(
+710:             source, target
+711:         )
+712:         if rms > self.MAX_SENSOR_RMS_DEG:
+713:             raise ValueError("Sensor alignment residual exceeds limit")
+714:
+715:         result = {
+716:             "matrix": matrix.tolist(),
+717:             "rms_deg": float(rms),
+718:             "residuals_deg": [float(v) for v in errors],
+719:             "sweep_count": len(sweeps),
+720:             "sample_count": sum(item.sample_count for item in sweeps),
+721:             "axes": ["altitude", "azimuth"],
+722:         }
+723:         with self._lock:
+724:             self._sensor_fit = result
+725:         return result
+726:
+727:     def restore_sensor_fit(self, evidence: dict) -> dict:
+728:         """Restore a previously measured and validated physical sensor fit."""
+729:         if not isinstance(evidence, dict) or evidence.get("evidence_origin") != "physical":
+730:             raise ValueError("Persisted sensor fit lacks physical evidence")
+731:
+732:         matrix = np.asarray(evidence.get("matrix"), dtype=float)
+733:         if matrix.shape != (3, 3) or not np.all(np.isfinite(matrix)):
+734:             raise ValueError("Persisted sensor matrix is malformed")
+735:         if (
+736:             not np.allclose(matrix.T @ matrix, np.eye(3), atol=1e-4)
+737:             or not math.isclose(float(np.linalg.det(matrix)), 1.0, abs_tol=1e-4)
+738:         ):
+739:             raise ValueError("Persisted sensor matrix is not a proper rotation")
+740:
+741:         rms = float(evidence.get("rms_deg"))
+742:         residuals = np.asarray(evidence.get("residuals_deg"), dtype=float)
+743:         if (
+744:             not math.isfinite(rms) or not 0.0 <= rms <= 2.0
+745:             or residuals.shape != (4,)
+746:             or not np.all(np.isfinite(residuals))
+747:             or np.max(residuals) > 2.0
+748:         ):
+749:             raise ValueError("Persisted sensor fit residuals failed validation")
+750:
+751:         records = evidence.get("sweeps")
+752:         if not isinstance(records, list) or len(records) != 4:
+753:             raise ValueError("Persisted fit must contain four physical sweeps")
+754:
+755:         expected = {
+756:             ("altitude", 1), ("altitude", -1),
+757:             ("azimuth", 1), ("azimuth", -1),
+758:         }
+759:         seen = set()
+760:         normalized = []
+761:         total_samples = 0
+762:
+763:         for item in records:
+764:             if not isinstance(item, dict):
+765:                 raise ValueError("Malformed persisted sweep record")
+766:
+767:             axis = str(item.get("axis", "")).lower()
+768:             direction = item.get("direction")
+769:             if axis not in ("altitude", "azimuth") or direction not in (-1, 1):
+770:                 raise ValueError("Invalid persisted sweep axis or direction")
+771:             key = (axis, direction)
+772:             if key in seen:
+773:                 raise ValueError("Duplicate persisted sweep direction")
+774:             seen.add(key)
+775:
+776:             vector = np.asarray(item.get("sensor_axis"), dtype=float)
+777:             count = int(item.get("sample_count", 0))
+778:             duration = float(item.get("duration_s", 0))
+779:             angle = float(item.get("integrated_angle_deg", 0))
+780:             noise = item.get("gyro_noise_dps")
+781:
+782:             if (
+783:                 vector.shape != (3,) or not np.all(np.isfinite(vector))
+784:                 or abs(float(np.linalg.norm(vector)) - 1.0) > 0.02
+785:                 or count < 50 or not math.isfinite(duration) or duration < 1.0
+786:                 or not math.isfinite(angle) or angle < 8.0
+787:             ):
+788:                 raise ValueError("Persisted physical sweep failed validation")
+789:             if noise is not None and (
+790:                 not math.isfinite(float(noise)) or float(noise) < 0
+791:             ):
+792:                 raise ValueError("Invalid persisted sweep noise value")
+793:
+794:             total_samples += count
+795:             normalized.append({
+796:                 "axis": axis,
+797:                 "direction": direction,
+798:                 "sensor_axis": vector.tolist(),
+799:                 "sample_count": count,
+800:                 "duration_s": duration,
+801:                 "integrated_angle_deg": angle,
+802:                 "gyro_noise_dps": None if noise is None else float(noise),
+803:             })
+804:
+805:         if seen != expected or total_samples != int(evidence.get("sample_count", -1)):
+806:             raise ValueError("Persisted sweep set or sample total is inconsistent")
+807:
+808:         restored = dict(evidence)
+809:         restored.update({
+810:             "matrix": matrix.tolist(),
+811:             "rms_deg": rms,
+812:             "residuals_deg": residuals.tolist(),
+813:             "sweep_count": 4,
+814:             "sample_count": total_samples,
+815:             "sweeps": normalized,
+816:         })
+817:
+818:         with self._lock:
+819:             if self._active_sweep is not None or self._sweeps:
+820:                 raise RuntimeError("Cannot restore over an active or populated workflow")
+821:             self._sensor_fit = restored
+822:
+823:         return self.status()
+824:
+825:     def capture_camera_pair(
+826:         self, pointing, frame_timestamp: float, frame_id: int, frame_metadata=None
+827:     ):
+828:         """Pair a solve with IMU orientation at a synchronized camera callback time."""
+829:         if self.service is None:
+830:             raise RuntimeError("IMU service is not running")
+831:         if frame_metadata is None:
+832:             raise ValueError("Camera frame has no timestamp provenance")
+833:         stationary_evidence = None
+834:         if not self._timing_is_verified(frame_metadata):
+835:             stationary_evidence = self._stationary_capture_evidence(
+836:                 frame_timestamp, frame_metadata
+837:             )
+838:             if stationary_evidence is None:
+839:                 detail = getattr(
+840:                     self, "_last_stationary_rejection", None
+841:                 ) or "stationary evidence did not qualify"
+842:                 raise ValueError(
+843:                     "Camera pair rejected: " + detail
+844:                 )
+845:
+846:         if stationary_evidence is not None:
+847:             # Stationary evidence already mapped this callback onto the
+848:             # Arduino device clock. Reuse that exact target for interpolation.
+849:             device_time_us = int(
+850:                 stationary_evidence["target_device_time_us"]
+851:             )
+852:             quaternion = self.service.interpolated_quaternion(
+853:                 device_time_us
+854:             )
+855:
+856:             if quaternion is None:
+857:                 raise ValueError(
+858:                     "No initialized IMU orientation brackets the mapped "
+859:                     "camera callback device time"
+860:                 )
+861:         else:
+862:             # Verified exposure-midpoint timing retains the original
+863:             # host-time interpolation path.
+864:             orientation = self.service.orientation_at_host_time(
+865:                 frame_timestamp
+866:             )
+867:             if orientation is None:
+868:                 raise ValueError(
+869:                     "No initialized IMU orientation brackets this camera frame"
+870:                 )
+871:
+872:             device_time_us, quaternion = orientation
+873:         camera_matrix = orientation_from_radec_roll(
+874:             pointing.ra_j2000,
+875:             pointing.dec_j2000,
+876:             pointing.roll,
+877:         )
+878:
+879:         pair = CameraPair(
+880:             frame_id=int(frame_id),
+881:             frame_timestamp=float(frame_timestamp),
+882:             device_time_us=int(device_time_us),
+883:             quaternion=tuple(float(v) for v in quaternion),
+884:             camera_to_sky=tuple(
+885:                 tuple(float(v) for v in row) for row in camera_matrix
+886:             ),
+887:             timestamp_quality=frame_metadata.timestamp_quality,
+888:             clock_sync_verified=bool(frame_metadata.clock_sync_verified),
+889:             timing_uncertainty_s=frame_metadata.timing_uncertainty_s,
+890:             timestamp_source=str(getattr(frame_metadata, "timestamp_source", "untrusted")),
+891:             exposure_midpoint_verified=bool(frame_metadata.exposure_midpoint_verified),
+892:             evidence_origin=str(frame_metadata.evidence_origin),
+893:             stationary_evidence=stationary_evidence,
+894:         )
+895:
+896:         with self._lock:
+897:             if any(item.frame_id == pair.frame_id for item in self._camera_pairs):
+898:                 self._last_camera_pair_rejection = (
+899:                     f"duplicate frame ID {pair.frame_id}"
+900:                 )
+901:                 return self.status()
+902:             # One pair per materially distinct pointing pose. This prevents a
+903:             # stationary scope producing dozens of nearly identical solves
+904:             # and dominating the camera/telescope rotation fit.
+905:             new_matrix = np.asarray(pair.camera_to_sky, dtype=float)
+906:             for existing in self._camera_pairs:
+907:                 old_matrix = np.asarray(existing.camera_to_sky, dtype=float)
+908:                 relative = old_matrix.T @ new_matrix
+909:                 cosine = float(np.clip((np.trace(relative) - 1.0) / 2.0, -1.0, 1.0))
+910:                 separation = math.degrees(math.acos(cosine))
+911:                 if separation < self.MIN_CAMERA_PAIR_SEPARATION_DEG:
+912:                     self._last_camera_pair_rejection = (
+913:                         f"pointing separation {separation:.2f} deg is below "
+914:                         f"the {self.MIN_CAMERA_PAIR_SEPARATION_DEG:.2f} deg minimum"
+915:                     )
+916:                     return self.status()
+917:             self._camera_pairs.append(pair)
+918:             self._camera_fit = None
+919:             self._camera_fit_error = None
+920:             self._last_camera_pair_rejection = None
+921:
+922:         return self.status()
+923:
+924:     def fit_camera_alignment(self):
+925:         with self._lock:
+926:             pairs = tuple(self._camera_pairs)
+927:
+928:         if len(pairs) < self.MIN_CAMERA_PAIRS:
+929:             raise ValueError(
+930:                 f"Need at least {self.MIN_CAMERA_PAIRS} distinct "
+931:                 "plate-solve/IMU pairs"
+932:             )
+933:
+934:         matrices = [np.asarray(item.camera_to_sky, dtype=float) for item in pairs]
+935:         distinct_motion = []
+936:         for i in range(len(matrices)):
+937:             for j in range(i + 1, len(matrices)):
+938:                 relative = matrices[i].T @ matrices[j]
+939:                 angle = math.degrees(math.acos(float(np.clip(
+940:                     (np.trace(relative) - 1.0) / 2.0, -1.0, 1.0
+941:                 ))))
+942:                 if angle >= 3.0:
+943:                     distinct_motion.append(angle)
+944:
+945:         try:
+946:             matrix, rms, errors, diagnostics = camera_from_telescope_from_pairs(
+947:                 [item.quaternion for item in pairs],
+948:                 [item.camera_to_sky for item in pairs],
+949:                 minimum_pair_angle_deg=3.0,
+950:                 maximum_rms_deg=self.MAX_CAMERA_RMS_DEG,
+951:                 return_diagnostics=True,
+952:             )
+953:             inlier_indices = diagnostics["inlier_pair_indices"]
+954:             if len(inlier_indices) < self.MIN_CAMERA_PAIRS:
+955:                 raise ValueError(
+956:                     f"Only {len(inlier_indices)} original pointings support the "
+957:                     f"camera fit; at least {self.MIN_CAMERA_PAIRS} are required. "
+958:                     f"Rejected frame IDs: "
+959:                     f"{[pairs[i].frame_id for i in diagnostics['rejected_pair_indices']]}"
+960:                 )
+961:
+962:             inlier_frame_ids = [int(pairs[i].frame_id) for i in inlier_indices]
+963:             rejected_frame_ids = [
+964:                 int(pairs[i].frame_id)
+965:                 for i in diagnostics["rejected_pair_indices"]
+966:             ]
+967:             result = {
+968:                 "matrix": matrix.tolist(),
+969:                 "rms_deg": float(rms),
+970:                 "residuals_deg": [float(v) for v in errors],
+971:                 "pair_count": len(inlier_indices),
+972:                 "input_pair_count": len(pairs),
+973:                 "frame_ids": inlier_frame_ids,
+974:                 "inlier_frame_ids": inlier_frame_ids,
+975:                 "rejected_frame_ids": rejected_frame_ids,
+976:                 "distinct_motion_count": len(distinct_motion),
+977:                 "candidate_axis_pair_count": diagnostics["candidate_axis_pair_count"],
+978:                 "inlier_axis_pair_count": diagnostics["inlier_axis_pair_count"],
+979:                 "rejected_axis_pair_count": diagnostics["rejected_axis_pair_count"],
+980:                 "all_axis_residuals_deg": diagnostics["all_axis_residuals_deg"],
+981:                 "inlier_threshold_deg": diagnostics["inlier_threshold_deg"],
+982:             }
+983:         except Exception as exc:
+984:             with self._lock:
+985:                 self._camera_fit_error = f"{type(exc).__name__}: {exc}"
+986:             raise
+987:
+988:         with self._lock:
+989:             self._camera_fit = result
+990:             self._camera_fit_error = None
+991:         return result
+992:
+993:     def measured_result(self):
+994:         with self._lock:
+995:             sensor_fit = self._sensor_fit
+996:             camera_fit = self._camera_fit
+997:             all_pairs = tuple(self._camera_pairs)
+998:
+999:         if sensor_fit is None or camera_fit is None:
+1000:             raise ValueError(
+1001:                 "Both sensor and camera alignment fits must pass before finalization"
+1002:             )
+1003:         inlier_frame_ids = set(
+1004:             int(value) for value in camera_fit.get(
+1005:                 "inlier_frame_ids", camera_fit.get("frame_ids", [])
+1006:             )
+1007:         )
+1008:         pairs = tuple(
+1009:             item for item in all_pairs if int(item.frame_id) in inlier_frame_ids
+1010:         )
+1011:         if len(pairs) < self.MIN_CAMERA_PAIRS:
+1012:             raise ValueError(
+1013:                 "The robust camera fit does not retain enough original pairs "
+1014:                 "for finalization"
+1015:             )
+1016:
+1017:         modes = {
+1018:             "exposure_midpoint" if self._timing_is_verified(item)
+1019:             else "stationary_capture" if item.stationary_evidence is not None
+1020:             else "untrusted"
+1021:             for item in pairs
+1022:         }
+1023:         if "untrusted" in modes or len(modes) != 1:
+1024:             raise ValueError(
+1025:                 "Camera inlier pairs must all use the same qualified timing method; "
+1026:                 "do not mix exposure-midpoint and stationary-capture evidence"
+1027:             )
+1028:         capture_mode = next(iter(modes))
+1029:
+1030:         if capture_mode == "exposure_midpoint":
+1031:             timing_evidence = {
+1032:                 "capture_mode": "exposure_midpoint",
+1033:                 "pair_count": len(pairs),
+1034:                 "frame_ids": [item.frame_id for item in pairs],
+1035:                 "timestamp_source": pairs[0].timestamp_source,
+1036:                 "clock_sync_verified": True,
+1037:                 "timing_uncertainty_s": max(
+1038:                     float(item.timing_uncertainty_s) for item in pairs
+1039:                 ),
+1040:                 "exposure_midpoint_verified": True,
+1041:                 "evidence_origin": "physical",
+1042:                 "timestamp_quality": "exposure_midpoint",
+1043:             }
+1044:             calibration_method = "physical_sweeps_and_paired_plate_solves_robust_v3"
+1045:         else:
+1046:             timing_evidence = {
+1047:                 "capture_mode": "stationary_capture",
+1048:                 "pair_count": len(pairs),
+1049:                 "frame_ids": [item.frame_id for item in pairs],
+1050:                 "timestamp_source": pairs[0].timestamp_source,
+1051:                 "clock_sync_verified": all(
+1052:                     item.clock_sync_verified is True for item in pairs
+1053:                 ),
+1054:                 "timing_uncertainty_s": None,
+1055:                 "exposure_midpoint_verified": False,
+1056:                 "exposure_time_established": False,
+1057:                 "evidence_origin": "physical",
+1058:                 "timestamp_quality": "callback",
+1059:                 "stationary_window_evidence": [
+1060:                     {"frame_id": item.frame_id, **item.stationary_evidence}
+1061:                     for item in pairs
+1062:                 ],
+1063:             }
+1064:             calibration_method = "physical_sweeps_and_stationary_camera_pairs_robust_v4"
+1065:
+1066:         return {
+1067:             "sensor_to_telescope": sensor_fit["matrix"],
+1068:             "camera_from_telescope": camera_fit["matrix"],
+1069:             "sensor_evidence": sensor_fit,
+1070:             "camera_evidence": camera_fit,
+1071:             "camera_timing_evidence": timing_evidence,
+1072:             "calibration_method": calibration_method,
+1073:             "created_at_unix": time.time(),
+1074:         }
+1075:
+1076:     def reset(self):
+1077:         with self._lock:
+1078:             if self._active_sweep is not None:
+1079:                 raise RuntimeError("Finish or cancel the active sweep first")
+1080:             self._sweeps.clear()
+1081:             self._camera_pairs.clear()
+1082:             self._sensor_fit = None
+1083:             self._camera_fit = None
+1084:
+1085:
+1086:
+1087:
+
+========== CALIBRATION API ROUTES ==========
+
+--- python\evf\engine\engine.py ---
+62: from evf.imu.alignment_workflow import ImuAlignmentWorkflow
+167: self._imu_alignment_workflow: ImuAlignmentWorkflow | None = None
+174: self._imu_camera_pair_queue_lock = threading.Lock()
+175: self._imu_camera_pair_queue: list = []
+176: self._imu_camera_pair_last_rejection: str | None = None
+476: def _load_imu_camera_alignment(imu_dir: Path) -> np.ndarray | None:
+479: sensor_alignment.json must contain both:
+486: alignment_path = Path(imu_dir) / "sensor_alignment.json"
+488: with alignment_path.open("r", encoding="utf-8-sig") as stream:
+489: alignment = json.load(stream)
+491: if alignment.get("mapping_status") != "VERIFIED":
+493: if alignment.get("camera_from_telescope_status") != "VERIFIED":
+495: timing = alignment.get("camera_timing_evidence")
+497: alignment.get("camera_timing_status")
+509: stationary_items = (
+510: timing.get("stationary_window_evidence")
+514: def valid_stationary_item(item):
+526: item.get("method") == "stationary_imu_window"
+546: stationary_valid = bool(
+547: alignment.get("camera_timing_status") == "STATIONARY_CAPTURE_ONLY"
+549: and timing.get("capture_mode") == "stationary_capture"
+557: and isinstance(stationary_items, list)
+558: and len(stationary_items) >= 3
+559: and timing.get("pair_count") == len(stationary_items)
+560: and all(valid_stationary_item(item) for item in stationary_items)
+563: if not (midpoint_valid or stationary_valid):
+566: "nor a complete physically verified stationary-capture set"
+569: matrix = np.asarray(alignment["camera_from_telescope"], dtype=float)
+580: alignment_path,
+589: self._imu_camera_from_telescope = self._load_imu_camera_alignment(imu_dir)
+592: self._imu_alignment_workflow = ImuAlignmentWorkflow(self._imu_service)
+595: saved_alignment_path = imu_dir / "sensor_alignment.json"
+597: with saved_alignment_path.open("r", encoding="utf-8-sig") as handle:
+598: saved_alignment = json.load(handle)
+599: saved_fit = saved_alignment.get("sensor_fit_evidence")
+600: if saved_alignment.get("mapping_status") == "VERIFIED":
+601: restored_status = self._imu_alignment_workflow.restore_sensor_fit(
+605: "Restored physical IMU sensor fit: %d sweeps, RMS %.3f degrees",
+606: restored_status["sensor_sweep_count"],
+961: def _clear_imu_camera_pair_queue(self) -> None:
+962: with self._imu_camera_pair_queue_lock:
+963: self._imu_camera_pair_queue.clear()
+964: self._imu_camera_pair_last_rejection = None
+966: def _queue_imu_camera_pair(
+969: """Defer pairing until the complete stationary IMU window exists."""
+984: with self._imu_camera_pair_queue_lock:
+986: if len(self._imu_camera_pair_queue) >= 128:
+987: self._imu_camera_pair_queue.pop(0)
+989: self._imu_camera_pair_queue.append(
+992: pending_count = len(self._imu_camera_pair_queue)
+1002: def _process_pending_imu_camera_pairs(self) -> None:
+1004: workflow = self._imu_alignment_workflow
+1010: self._clear_imu_camera_pair_queue()
+1016: float(workflow.STATIONARY_WINDOW_HALF_WIDTH_S)
+1017: + float(workflow.STATIONARY_MAX_CURRENT_SAMPLE_AGE_S)
+1018: + float(workflow.STATIONARY_MAX_SAMPLE_GAP_S)
+1020: max_frame_age = float(workflow.STATIONARY_MAX_FRAME_AGE_S)
+1025: with self._imu_camera_pair_queue_lock:
+1027: for item in self._imu_camera_pair_queue:
+1036: self._imu_camera_pair_queue = remaining
+1041: with self._imu_camera_pair_queue_lock:
+1042: self._imu_camera_pair_queue = (
+1043: ready[8:] + self._imu_camera_pair_queue
+1047: self._imu_camera_pair_diag_expired_total = (
+1048: int(getattr(self, "_imu_camera_pair_diag_expired_total", 0))
+1052: getattr(self, "_imu_camera_pair_diag_last_report", 0.0)
+1056: with self._imu_camera_pair_queue_lock:
+1057: waiting_items = tuple(self._imu_camera_pair_queue)
+1080: "IMU camera-pair worker heartbeat: alive=%s pending=%d "
+1087: self._imu_camera_pair_diag_expired_total,
+1093: self._imu_camera_pair_diag_expired_total = 0
+1094: self._imu_camera_pair_diag_last_report = now
+1098: self._clear_imu_camera_pair_queue()
+1103: previous_count = int(before.get("camera_pair_count", 0))
+1105: after = workflow.capture_camera_pair(
+1108: new_count = int(after.get("camera_pair_count", 0))
+1115: self._imu_camera_pair_last_rejection = None
+1130: "_imu_camera_pair_last_rejection_log_time",
+1135: reason != self._imu_camera_pair_last_rejection
+1143: self._imu_camera_pair_last_rejection = reason
+1144: self._imu_camera_pair_last_rejection_log_time = now_rejected
+1151: logger.info("IMU pointing and camera-pair worker thread started")
+1158: self._process_pending_imu_camera_pairs()
+1160: logger.exception("Unexpected IMU camera-pair worker error")
+1161: self._clear_imu_camera_pair_queue()
+1214: workflow = self._imu_alignment_workflow
+1230: self._queue_imu_camera_pair(
+1276: "camera/telescope alignment is required"
+1289: # live IMU stationary-window validator supplies a covered device
+1291: stationary_evidence = workflow._stationary_capture_evidence(
+1295: if isinstance(stationary_evidence, dict):
+1296: target_device_time_us = stationary_evidence.get(
+1299: continuity_id = stationary_evidence.get("continuity_id")
+1300: sample_count = stationary_evidence.get("sample_count")
+1301: maximum_gap = stationary_evidence.get("maximum_sample_gap_s")
+1302: maximum_excursion = stationary_evidence.get(
+1305: window_duration = stationary_evidence.get("window_duration_s")
+1306: window_start = stationary_evidence.get(
+1309: window_end = stationary_evidence.get(
+1314: stationary_evidence.get("method") == "stationary_imu_window"
+1315: and stationary_evidence.get("continuity_verified") is True
+1316: and stationary_evidence.get("window_coverage_verified") is True
+1317: and stationary_evidence.get("exposure_time_established") is False
+1318: and stationary_evidence.get("timestamp_quality") == "callback"
+1319: and stationary_evidence.get("timestamp_source")
+1362: "exposure-midpoint orientation or qualified stationary window"
+1387: "Plate-solve anchor rejected: stationary window and latest "
+1468: def calibrate_imu_stationary(self) -> None:
+1469: """Run stationary gyro calibration using the active IMU stream."""
+1473: service.calibrate_stationary_gyro()
+1475: def imu_alignment_workflow_status(self) -> dict:
+1476: workflow = self._imu_alignment_workflow
+1633: def imu_alignment_start_sweep(self, axis: str, direction: int) -> dict:
+1634: workflow = self._imu_alignment_workflow
+1637: workflow.start_sensor_sweep(axis, direction)
+1638: return self.imu_alignment_workflow_status()
+1640: def imu_alignment_finish_sweep(self) -> dict:
+1641: workflow = self._imu_alignment_workflow
+1644: return workflow.finish_sensor_sweep()
+1646: def imu_alignment_remove_sweep(self, index: int) -> dict:
+1647: workflow = self._imu_alignment_workflow
+1650: return workflow.remove_sensor_sweep(index)
+1652: def imu_alignment_fit_sensor(self) -> dict:
+1653: workflow = self._imu_alignment_workflow
+1657: result = workflow.fit_sensor_alignment()
+1666: def imu_alignment_camera_capture(self, active: bool) -> dict:
+1667: workflow = self._imu_alignment_workflow
+1674: self._clear_imu_camera_pair_queue()
+1676: self._imu_camera_pair_last_rejection = None
+1677: return self.imu_alignment_workflow_status()
+1679: def imu_alignment_fit_camera(self) -> dict:
+1680: workflow = self._imu_alignment_workflow
+1684: self._clear_imu_camera_pair_queue()
+1685: return workflow.fit_camera_alignment()
+1687: def imu_alignment_reset(self) -> dict:
+1688: workflow = self._imu_alignment_workflow
+1692: self._clear_imu_camera_pair_queue()
+1694: return self.imu_alignment_workflow_status()
+1696: def finalize_imu_alignment(self) -> dict:
+1697: workflow = self._imu_alignment_workflow
+1718: stationary_items = timing_evidence.get("stationary_window_evidence")
+1719: stationary_valid = bool(
+1720: capture_mode == "stationary_capture"
+1727: and isinstance(stationary_items, list)
+1728: and len(stationary_items) >= 3
+1729: and timing_evidence.get("pair_count") == len(stationary_items)
+1732: and item.get("method") == "stationary_imu_window"
+1749: for item in stationary_items
+1752: if not (midpoint_valid or stationary_valid):
+1755: "timing (<=10 ms) or a complete stationary-capture evidence set. "
+1761: else "STATIONARY_CAPTURE_ONLY"
+1767: "Physical camera/telescope alignment fitted while the IMU remained "
+1768: "stationary around each callback. Actual exposure time is unknown; "
+1778: alignment_path = imu_dir / "sensor_alignment.json"
+1780: if alignment_path.exists():
+1782: with alignment_path.open("r", encoding="utf-8-sig") as handle:
+1785: raise ValueError("Existing alignment must be a JSON object")
+1787: raise RuntimeError(f"Cannot preserve existing alignment: {exc}") from exc
+1803: prefix="sensor_alignment.", suffix=".tmp", delete=False,
+1810: os.replace(temp_name, alignment_path)
+1825: def imu_alignment_status(self) -> dict:
+1827: alignment_path = self._config.path.parent / "imu" / "sensor_alignment.json"
+1830: with alignment_path.open("r", encoding="utf-8-sig") as handle:
+1861: "camera_alignment_status": (
+1864: "camera_physical_alignment_status": (
+1868: "camera_propagation_alignment_status": (
+1893: def save_imu_alignment(
+1897: confirm_physical_alignment: bool,
+1901: "Manual alignment matrices are disabled. Use the guided physical "
+1902: "sweep and paired plate-solve calibration workflow."
+
+--- python\evf\imu\alignment_calibration.py ---
+92: def sensor_to_telescope_from_sweep_axes(sensor_axes, telescope_axes):
+99: azimuth=(0,0,1), provided the sweep directions were signed correctly.
+103: raise ValueError(f"Sensor alignment residual too high: {rms:.2f} deg")
+306: "and azimuth positions, then collect another stationary pair."
+319: f"Robust camera alignment RMS {rms:.2f} deg exceeds "
+
+--- python\evf\imu\alignment_workflow.py ---
+14: from evf.imu.alignment_calibration import (
+16: sensor_to_telescope_from_sweep_axes,
+22: class SensorSweep:
+47: stationary_evidence: dict | None = None
+50: class ImuAlignmentWorkflow:
+51: """Collect and validate actual physical alignment measurements."""
+53: MIN_SWEEP_SAMPLES = 50
+54: MIN_SWEEP_ANGLE_DEG = 8.0
+55: MIN_SWEEP_DURATION_S = 1.0
+56: MAX_SWEEP_DURATION_S = 30.0
+57: MAX_SWEEP_NOISE_DPS = 3.0
+58: MIN_CAMERA_PAIRS = 3
+61: MIN_CAMERA_PAIR_SEPARATION_DEG = 5.0
+64: STATIONARY_WINDOW_HALF_WIDTH_S = 0.75
+65: STATIONARY_MIN_SAMPLES = 80
+66: STATIONARY_MAX_SAMPLE_GAP_S = 0.050
+67: STATIONARY_MAX_ORIENTATION_EXCURSION_DEG = 0.35
+68: STATIONARY_MAX_CURRENT_SAMPLE_AGE_S = 0.20
+69: STATIONARY_MAX_FRAME_AGE_S = 5.0
+74: self._active_sweep = None
+75: self._sweeps = []
+76: self._camera_pairs = []
+99: def _stationary_capture_evidence(self, frame_timestamp: float, frame_metadata):
+100: """Validate stationary camera evidence using the Arduino timebase.
+108: callback alignment, not exposure-midpoint evidence.
+116: self._last_stationary_rejection = reason
+119: self._last_stationary_rejection = None
+154: if frame_age > self.STATIONARY_MAX_FRAME_AGE_S:
+171: if not 0.0 <= latest_age <= self.STATIONARY_MAX_CURRENT_SAMPLE_AGE_S:
+195: # A large offset spread makes camera-to-device alignment too uncertain.
+213: # Expand the stationary window by observed clock-offset variation.
+216: base_half_width_s = float(self.STATIONARY_WINDOW_HALF_WIDTH_S)
+240: if len(samples) < self.STATIONARY_MIN_SAMPLES:
+243: f"{self.STATIONARY_MIN_SAMPLES} required"
+255: + int(self.STATIONARY_MAX_SAMPLE_GAP_S * 1_000_000)
+264: - int(self.STATIONARY_MAX_SAMPLE_GAP_S * 1_000_000)
+282: if maximum_gap_s > self.STATIONARY_MAX_SAMPLE_GAP_S:
+294: "IMU continuity changed during stationary device-time window"
+311: return reject("invalid IMU quaternion in stationary window")
+314: return reject("non-finite IMU quaternion in stationary window")
+339: > self.STATIONARY_MAX_ORIENTATION_EXCURSION_DEG
+342: "telescope moved too much during stationary window: "
+344: f"limit {self.STATIONARY_MAX_ORIENTATION_EXCURSION_DEG:.3f}"
+348: "method": "stationary_imu_window",
+379: else "stationary_capture" if item.stationary_evidence is not None
+381: for item in self._camera_pairs
+390: "active_sweep": (
+392: "axis": self._active_sweep["axis"],
+393: "direction": self._active_sweep["direction"],
+395: 0.0, time.monotonic() - self._active_sweep["started_at"]
+398: if self._active_sweep else None
+400: "sensor_sweep_count": (
+401: len(self._sweeps) if self._sweeps
+402: else int((self._sensor_fit or {}).get("sweep_count", 0))
+404: "sensor_sweeps": (
+416: for index, item in enumerate(self._sweeps)
+418: if self._sweeps else [
+421: (self._sensor_fit or {}).get("sweeps", [])
+425: "camera_pair_count": len(self._camera_pairs),
+426: "last_camera_pair_rejection": getattr(self, "_last_camera_pair_rejection", None),
+427: "last_stationary_rejection": getattr(self, "_last_stationary_rejection", None),
+429: "trusted_camera_pair_count": sum(
+430: self._timing_is_verified(item) for item in self._camera_pairs
+432: "stationary_camera_pair_count": sum(
+433: item.stationary_evidence is not None for item in self._camera_pairs
+435: "camera_pair_capture_mode": capture_mode,
+437: len(self._camera_pairs) >= self.MIN_CAMERA_PAIRS
+438: and all(self._timing_is_verified(item) for item in self._camera_pairs)
+441: len(self._camera_pairs) >= self.MIN_CAMERA_PAIRS
+450: and len(self._camera_pairs) >= self.MIN_CAMERA_PAIRS
+457: def remove_sensor_sweep(self, index: int) -> dict:
+458: """Remove one reviewed sweep and invalidate dependent sensor fit."""
+460: raise ValueError("Sweep index must be an integer")
+463: if self._active_sweep is not None:
+464: raise RuntimeError("Cannot remove a sweep while a sweep is active")
+465: if self._camera_pairs:
+467: "Cannot remove sensor sweeps after camera pairs exist; "
+468: "reset the alignment workflow first"
+470: if index < 0 or index >= len(self._sweeps):
+471: raise ValueError("Sweep index is out of range")
+473: removed = self._sweeps.pop(index)
+479: def start_sensor_sweep(self, axis: str, direction: int):
+490: if self._active_sweep is not None:
+491: raise RuntimeError("A sensor sweep is already active")
+493: self._active_sweep = {
+503: def finish_sensor_sweep(self):
+505: active = self._active_sweep
+507: raise RuntimeError("No sensor sweep is active")
+508: self._active_sweep = None
+512: if not self.MIN_SWEEP_DURATION_S <= duration <= self.MAX_SWEEP_DURATION_S:
+514: f"Sweep duration must be between "
+515: f"{self.MIN_SWEEP_DURATION_S:.0f} and "
+516: f"{self.MAX_SWEEP_DURATION_S:.0f} seconds"
+522: if len(records) < self.MIN_SWEEP_SAMPLES:
+524: f"Insufficient sweep samples: {len(records)}; "
+525: f"need at least {self.MIN_SWEEP_SAMPLES}"
+539: raise ValueError("Sweep contains non-finite gyro samples")
+543: raise ValueError("Sweep has invalid or discontinuous device timestamps")
+545: # Use the independently measured stationary gyro calibration. Do not
+546: # estimate bias from the sweep itself: a telescope still moving at
+555: "Run stationary gyroscope calibration before axis sweeps"
+571: "Keep the telescope stationary at the beginning and end "
+572: "of each sweep"
+577: if int(np.count_nonzero(moving)) < self.MIN_SWEEP_SAMPLES // 2:
+580: "continuous telescope sweep"
+585: # sweeps that reverse or wander rather than averaging them into a
+590: raise ValueError("Measured sweep axis is too weak")
+600: "Sweep direction reversed or was inconsistent; capture one "
+608: if gyro_noise > self.MAX_SWEEP_NOISE_DPS:
+610: f"Sweep gyro noise too high ({gyro_noise:.2f} dps)"
+621: if integrated < self.MIN_SWEEP_ANGLE_DEG:
+623: f"Sweep moved only {integrated:.1f} degrees; "
+624: f"need at least {self.MIN_SWEEP_ANGLE_DEG:.0f}"
+627: result = SensorSweep(
+640: self._sweeps.append(result)
+645: def fit_sensor_alignment(self):
+647: sweeps = tuple(self._sweeps)
+651: item.direction for item in sweeps if item.axis == axis
+655: f"Capture both positive and negative {axis} sweeps"
+664: for item in sweeps
+669: for item in sweeps
+684: alignment = float(
+691: if alignment < 0.90:
+693: f"Positive and negative {axis} sweeps disagree "
+694: f"(axis alignment {alignment:.3f}); repeat the "
+695: "sweeps in their requested directions"
+700: for item in sweeps:
+709: matrix, rms, errors = sensor_to_telescope_from_sweep_axes(
+713: raise ValueError("Sensor alignment residual exceeds limit")
+719: "sweep_count": len(sweeps),
+720: "sample_count": sum(item.sample_count for item in sweeps),
+751: records = evidence.get("sweeps")
+753: raise ValueError("Persisted fit must contain four physical sweeps")
+765: raise ValueError("Malformed persisted sweep record")
+770: raise ValueError("Invalid persisted sweep axis or direction")
+773: raise ValueError("Duplicate persisted sweep direction")
+788: raise ValueError("Persisted physical sweep failed validation")
+792: raise ValueError("Invalid persisted sweep noise value")
+806: raise ValueError("Persisted sweep set or sample total is inconsistent")
+813: "sweep_count": 4,
+815: "sweeps": normalized,
+819: if self._active_sweep is not None or self._sweeps:
+825: def capture_camera_pair(
+833: stationary_evidence = None
+835: stationary_evidence = self._stationary_capture_evidence(
+838: if stationary_evidence is None:
+840: self, "_last_stationary_rejection", None
+841: ) or "stationary evidence did not qualify"
+846: if stationary_evidence is not None:
+847: # Stationary evidence already mapped this callback onto the
+850: stationary_evidence["target_device_time_us"]
+893: stationary_evidence=stationary_evidence,
+897: if any(item.frame_id == pair.frame_id for item in self._camera_pairs):
+898: self._last_camera_pair_rejection = (
+903: # stationary scope producing dozens of nearly identical solves
+906: for existing in self._camera_pairs:
+911: if separation < self.MIN_CAMERA_PAIR_SEPARATION_DEG:
+912: self._last_camera_pair_rejection = (
+914: f"the {self.MIN_CAMERA_PAIR_SEPARATION_DEG:.2f} deg minimum"
+917: self._camera_pairs.append(pair)
+920: self._last_camera_pair_rejection = None
+924: def fit_camera_alignment(self):
+926: pairs = tuple(self._camera_pairs)
+928: if len(pairs) < self.MIN_CAMERA_PAIRS:
+930: f"Need at least {self.MIN_CAMERA_PAIRS} distinct "
+954: if len(inlier_indices) < self.MIN_CAMERA_PAIRS:
+957: f"camera fit; at least {self.MIN_CAMERA_PAIRS} are required. "
+997: all_pairs = tuple(self._camera_pairs)
+1001: "Both sensor and camera alignment fits must pass before finalization"
+1011: if len(pairs) < self.MIN_CAMERA_PAIRS:
+1019: else "stationary_capture" if item.stationary_evidence is not None
+1026: "do not mix exposure-midpoint and stationary-capture evidence"
+1044: calibration_method = "physical_sweeps_and_paired_plate_solves_robust_v3"
+1047: "capture_mode": "stationary_capture",
+1059: "stationary_window_evidence": [
+1060: {"frame_id": item.frame_id, **item.stationary_evidence}
+1064: calibration_method = "physical_sweeps_and_stationary_camera_pairs_robust_v4"
+1078: if self._active_sweep is not None:
+1079: raise RuntimeError("Finish or cancel the active sweep first")
+1080: self._sweeps.clear()
+1081: self._camera_pairs.clear()
+
+--- python\evf\imu\calibration.py ---
+1: """Stationary gyro-bias calibration helpers."""
+23: def calibrate_stationary(samples: list[RawSample], minimum_samples: int = 200) -> Calibration:
+
+--- python\evf\imu\clock_sync.py ---
+12: This estimates receipt-time alignment, not camera exposure time.
+
+--- python\evf\imu\estimator.py ---
+322: """Zero relative attitude at the next valid stationary gravity sample."""
+
+--- python\evf\imu\service.py ---
+14: from evf.imu.calibration import Calibration, calibrate_stationary
+44: # True only when sensor_to_telescope came from a verified alignment.
+163: alignment_path = self.config_dir / "sensor_alignment.json"
+180: alignment = {}
+182: with alignment_path.open("r", encoding="utf-8-sig") as f:
+183: loaded_alignment = json.load(f)
+184: if isinstance(loaded_alignment, dict):
+185: alignment = loaded_alignment
+188: "IMU alignment file is not a JSON object; "
+193: "IMU alignment file %s is missing; using provisional "
+195: alignment_path,
+199: "Could not read IMU alignment (%s); using provisional "
+204: sensor_matrix = alignment.get("sensor_to_telescope")
+206: alignment.get("mapping_status") == "VERIFIED"
+211: "accel_kp": alignment.get("accel_kp_per_second", 2.0),
+212: "min_accel_g": alignment.get("min_accel_g", 0.85),
+213: "max_accel_g": alignment.get("max_accel_g", 1.15),
+214: "altitude_sign": alignment.get("altitude_sign", 1.0),
+215: "azimuth_sign": alignment.get("azimuth_sign", 1.0),
+285: def calibrate_stationary_gyro(
+293: """Calibrate gyro bias from recent stationary samples and save atomically.
+322: calibration = calibrate_stationary(
+356: # This does not change sensor alignment or reset the orientation.
+359: "Stationary IMU gyro calibration saved (%d samples)",
+
+--- python\evf\lx200\protocol.py ---
+160: # to auto-detect the controller and expects the mount's alignment-mode char
+168: ALIGNMENT_MODE_REPLY = b"P"
+
+--- python\evf\lx200\server.py ---
+38: ALIGNMENT_MODE_REPLY,
+232: # waits for the alignment-mode char to confirm an LX200 is present. One
+240: logger.debug("LX200 <- ACK x%d  -> %r", ack_count, ALIGNMENT_MODE_REPLY)
+242: client.sendall(ALIGNMENT_MODE_REPLY * ack_count)
+
+--- python\evf\webserver\server.py ---
+65: def calibrate_imu_stationary(self) -> None: ...
+66: def imu_alignment_workflow_status(self) -> dict: ...
+67: def imu_alignment_start_sweep(self, axis: str, direction: int) -> dict: ...
+68: def imu_alignment_finish_sweep(self) -> dict: ...
+69: def imu_alignment_fit_sensor(self) -> dict: ...
+70: def imu_alignment_camera_capture(self, active: bool) -> dict: ...
+71: def imu_alignment_fit_camera(self) -> dict: ...
+72: def imu_alignment_reset(self) -> dict: ...
+73: def finalize_imu_alignment(self) -> dict: ...
+74: def save_imu_alignment(
+76: confirm_physical_alignment: bool,
+278: app.router.add_post("/api/imu/calibrate-stationary", self._api_imu_calibrate_stationary)
+279: app.router.add_get("/api/imu/alignment-workflow", self._api_imu_alignment_workflow_status)
+280: app.router.add_post("/api/imu/alignment-workflow/sweep/start", self._api_imu_alignment_sweep_start)
+281: app.router.add_post("/api/imu/alignment-workflow/sweep/finish", self._api_imu_alignment_sweep_finish)
+282: app.router.add_post("/api/imu/alignment-workflow/sweep/remove", self._api_imu_alignment_sweep_remove)
+283: app.router.add_post("/api/imu/alignment-workflow/sensor/fit", self._api_imu_alignment_sensor_fit)
+284: app.router.add_post("/api/imu/alignment-workflow/camera/capture", self._api_imu_alignment_camera_capture)
+285: app.router.add_post("/api/imu/alignment-workflow/camera/fit", self._api_imu_alignment_camera_fit)
+286: app.router.add_post("/api/imu/alignment-workflow/finalize", self._api_imu_alignment_finalize)
+287: app.router.add_post("/api/imu/alignment-workflow/reset", self._api_imu_alignment_reset)
+288: app.router.add_post("/api/imu/alignment", self._api_imu_save_alignment)
+491: async def _api_imu_calibrate_stationary(self, request: web.Request):
+492: """Calibrate gyro bias from stationary IMU samples."""
+495: lambda: self._actions.calibrate_imu_stationary(),
+498: async def _api_imu_alignment_workflow_status(self, request: web.Request) -> web.Response:
+503: self._actions.imu_alignment_workflow_status
+508: async def _api_imu_alignment_sweep_start(self, request: web.Request) -> web.Response:
+517: return await self._handle_api(request, lambda: self._actions.imu_alignment_start_sweep(axis, direction))
+519: async def _api_imu_alignment_sweep_finish(self, request: web.Request) -> web.Response:
+520: return await self._handle_api(request, self._actions.imu_alignment_finish_sweep)
+522: async def _api_imu_alignment_sweep_remove(self, request: web.Request) -> web.Response:
+529: return web.Response(status=400, text="A valid integer sweep index is required")
+532: lambda: self._actions.imu_alignment_remove_sweep(index),
+535: async def _api_imu_alignment_sensor_fit(self, request: web.Request) -> web.Response:
+536: return await self._handle_api(request, self._actions.imu_alignment_fit_sensor)
+538: async def _api_imu_alignment_camera_capture(self, request: web.Request) -> web.Response:
+546: return await self._handle_api(request, lambda: self._actions.imu_alignment_camera_capture(active))
+548: async def _api_imu_alignment_camera_fit(self, request: web.Request) -> web.Response:
+549: return await self._handle_api(request, self._actions.imu_alignment_fit_camera)
+551: async def _api_imu_alignment_finalize(self, request: web.Request) -> web.Response:
+552: return await self._handle_api(request, self._actions.finalize_imu_alignment)
+554: async def _api_imu_alignment_reset(self, request: web.Request) -> web.Response:
+555: return await self._handle_api(request, self._actions.imu_alignment_reset)
+557: async def _api_imu_save_alignment(self, request: web.Request) -> web.Response:
+561: text="Manual alignment is disabled. Use /api/imu/alignment-workflow.",
+747: alignment_data = {
+749: "camera_alignment_status": "UNVERIFIED",
+759: alignment_path = self._config.path.parent / "imu" / "sensor_alignment.json"
+760: with alignment_path.open("r", encoding="utf-8-sig") as handle:
+761: saved_alignment = json.load(handle)
+762: if isinstance(saved_alignment, dict):
+763: alignment_data["sensor_to_telescope"] = (
+764: saved_alignment.get("sensor_to_telescope")
+766: alignment_data["camera_from_telescope"] = (
+767: saved_alignment.get("camera_from_telescope")
+773: status_provider = getattr(self._actions, "imu_alignment_status", None)
+778: alignment_data.update(runtime_status)
+780: logger.exception("Unable to read live IMU alignment status")
+787: "imu_alignment": alignment_data,
