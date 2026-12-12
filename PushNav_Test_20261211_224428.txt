@@ -1,0 +1,11 @@
+﻿PushNav DEC Drift Test
+Test ID: 20261211_224428
+Test start: 2026-12-11T22:45:15.0949061-05:00
+Test end: 2026-12-11T22:48:15.5849591-05:00
+Duration seconds: 180.49
+
+Conditions:
+- Telescope stationary
+- One plate solve immediately before timed test
+- No additional plate solves during timed test
+- 180-second measurement period
