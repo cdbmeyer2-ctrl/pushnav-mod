@@ -60,6 +60,7 @@ from evf.stellarium.server import StellariumServer
 from evf.webserver.server import WebServer
 from evf.imu.service import ImuService
 from evf.imu.iphone_motion import IPhoneMotionService
+from evf.imu.sensorlog_udp import SensorLogUDPReceiver
 from evf.imu.alignment_workflow import ImuAlignmentWorkflow
 from evf.imu.alignment_calibration import camera_from_telescope_from_pairs
 
@@ -168,6 +169,7 @@ class Engine:
         self._webserver: WebServer | None = None
         self._imu_service: ImuService | IPhoneMotionService | None = None
         self._iphone_motion_service: IPhoneMotionService | None = None
+        self._sensorlog_udp_receiver: SensorLogUDPReceiver | None = None
         self._iphone_alignment_continuity_id: int | None = None
         self._imu_alignment_workflow: ImuAlignmentWorkflow | None = None
         self._imu_camera_capture_active = False
@@ -516,7 +518,7 @@ class Engine:
         """Start the configured phone or serial IMU source."""
         imu_dir = self._config.path.parent / "imu"
         source = str(self._config.get("imu", "source") or "iphone").lower()
-        if source == "iphone":
+        if source in ("iphone", "sensorlog"):
             # The camera->telescope transform is independent of the phone.
             self._imu_camera_from_telescope = self._load_imu_camera_alignment(imu_dir)
             phone = IPhoneMotionService(imu_dir)
@@ -528,6 +530,16 @@ class Engine:
             # Collect camera/phone pairs automatically; the user does not run
             # the old four-direction serial-IMU sweep workflow.
             self._imu_camera_capture_active = not phone.sensor_mapping_verified
+            if source == "sensorlog":
+                port = int(self._config.get("imu", "sensorlog_udp_port") or 8766)
+                receiver = SensorLogUDPReceiver(phone, host="0.0.0.0", port=port)
+                if receiver.start():
+                    self._sensorlog_udp_receiver = receiver
+                else:
+                    logger.error(
+                        "SensorLog UDP input is unavailable on port %d: %s",
+                        port, receiver.status().get("error"),
+                    )
             if self._imu_camera_from_telescope is None:
                 logger.warning(
                     "iPhone motion is receiving, but the existing verified "
@@ -1510,6 +1522,10 @@ class Engine:
             self._iphone_motion_service.status()
             if self._iphone_motion_service is not None else {}
         )
+        sensorlog_udp_status = (
+            self._sensorlog_udp_receiver.status()
+            if self._sensorlog_udp_receiver is not None else None
+        )
 
         return {
             "sensor_mapping_status": (
@@ -1563,6 +1579,7 @@ class Engine:
             "iphone_event_time_lag_s": phone_status.get(
                 "event_time_lag_at_last_receive_s"
             ),
+            "sensorlog_udp": sensorlog_udp_status,
         }
 
     def save_imu_alignment(
@@ -1763,7 +1780,15 @@ class Engine:
             self._imu_tracking_thread.join(timeout=1.0)
             self._imu_tracking_thread = None
 
-        # 1c. Stop IMU reader
+        # 1c. Stop SensorLog UDP input before the shared iPhone service.
+        if self._sensorlog_udp_receiver:
+            try:
+                self._sensorlog_udp_receiver.stop()
+            except Exception as exc:
+                logger.error("Error stopping SensorLog UDP receiver: %s", exc)
+            self._sensorlog_udp_receiver = None
+
+        # 1d. Stop IMU reader
         if self._imu_service:
             try:
                 self._imu_service.stop()
