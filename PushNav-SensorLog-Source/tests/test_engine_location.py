@@ -553,6 +553,33 @@ def test_imu_worker_ignores_stale_sample(tmp_path):
     assert after.dec_j2000 == before.dec_j2000
 
 
+def test_imu_worker_resumes_existing_anchor_when_sensorlog_udp_returns(tmp_path):
+    eng = _make_engine(tmp_path)
+    _prepare_imu_worker_test(eng, sample_age=1.0)
+    anchor = eng.plate_solve_anchor
+    before = eng.pointing_state.read()
+
+    # During an outage the old orientation remains available but stale; the
+    # worker stops propagating it without deleting the plate-solve anchor.
+    eng._propagate_imu_pointing()
+    assert eng.pointing_state.read().ra_j2000 == before.ra_j2000
+    assert eng.plate_solve_anchor is anchor
+
+    # A new sample in the same phone attitude frame resumes propagation.
+    eng._imu_service.latest_snapshot = SimpleNamespace(
+        quaternion=(2 ** -0.5, 0.0, 0.0, 2 ** -0.5),
+        device_time_us=123457,
+        received_at_monotonic=time.monotonic(),
+    )
+    eng._imu_tracking_stop = _OneIterationEvent()
+    eng._propagate_imu_pointing()
+
+    resumed = eng.pointing_state.read()
+    assert abs(resumed.ra_j2000 - 90.0) < 1e-7
+    assert abs(resumed.dec_j2000) < 1e-7
+    assert eng.plate_solve_anchor is anchor
+
+
 def test_imu_worker_cannot_overwrite_newer_plate_solve(tmp_path):
     eng = _make_engine(tmp_path)
     _prepare_imu_worker_test(eng)
