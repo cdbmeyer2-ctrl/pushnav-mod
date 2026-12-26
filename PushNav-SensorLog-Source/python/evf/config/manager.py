@@ -38,7 +38,7 @@ DEFAULT_CONFIG = {
     "led": {"enabled": True},
     "lx200": {"epoch": "jnow"},
     "webserver": {"port": 8765},
-    "imu": {"port": "COM3", "source": "iphone"},
+    "imu": {"port": "COM3", "source": "iphone", "sensorlog_udp_port": 8766},
     "location": {"latitude": None, "longitude": None},
 }
 
@@ -228,6 +228,19 @@ class ConfigManager:
         if not isinstance(value, str) or not value.strip():
             raise ValueError("IMU port must be a non-empty string")
         self.set("imu", "port", value.strip())
+
+    @property
+    def sensorlog_udp_port(self) -> int:
+        """UDP port used by the SensorLog iPhone app."""
+        value = self.get("imu", "sensorlog_udp_port")
+        return int(value) if value is not None else 8766
+
+    @sensorlog_udp_port.setter
+    def sensorlog_udp_port(self, value: int) -> None:
+        value = int(value)
+        if not (1 <= value <= 65535):
+            raise ValueError(f"SensorLog UDP port must be between 1 and 65535, got {value}")
+        self.set("imu", "sensorlog_udp_port", value)
 
     @property
     def web_port(self) -> int:
