@@ -154,7 +154,7 @@ def test_sensorlog_rejects_invalid_or_missing_quaternion_without_publishing(tmp_
     service.stop()
 
 
-def test_sensorlog_gap_starts_new_continuity_epoch_and_old_samples_are_not_reused(tmp_path):
+def test_sensorlog_gap_preserves_phone_frame_but_does_not_interpolate_missing_interval(tmp_path):
     service = IPhoneMotionService(tmp_path)
     service.start()
     base_wall = 1_797_906_775.0
@@ -179,8 +179,54 @@ def test_sensorlog_gap_starts_new_continuity_epoch_and_old_samples_are_not_reuse
         received_wall_time=base_wall + 0.50,
         received_monotonic=base_mono + 0.50,
     )
-    assert service.latest_snapshot.continuity_id == previous_epoch + 1
+    assert service.latest_snapshot.continuity_id == previous_epoch
+    assert service.status()["sensorlog_gap_count"] == 1
+    assert service.status()["sensorlog_last_gap_s"] == pytest.approx(0.49)
+    # A frame timestamp inside the packet-loss interval is not interpolated.
     assert service.orientation_at_host_time(base_mono + 0.25) is None
+    service.stop()
+
+
+def test_sensorlog_device_reboot_starts_a_new_continuity_epoch(tmp_path):
+    service = IPhoneMotionService(tmp_path)
+    service.start()
+    wall = 1_797_906_775.0
+    mono = 900.0
+    service.ingest_sensorlog_record(
+        sensorlog_record(uptime=100.0, logging_epoch=wall, sample=1),
+        received_wall_time=wall,
+        received_monotonic=mono,
+    )
+    first_epoch = service.latest_snapshot.continuity_id
+    service.ingest_sensorlog_record(
+        sensorlog_record(uptime=2.0, logging_epoch=wall + 0.1, sample=2),
+        received_wall_time=wall + 0.1,
+        received_monotonic=mono + 0.1,
+    )
+    assert service.latest_snapshot.continuity_id == first_epoch + 1
+    service.stop()
+
+
+def test_sensorlog_attitude_reference_frame_change_starts_a_new_epoch(tmp_path):
+    service = IPhoneMotionService(tmp_path)
+    service.start()
+    wall = 1_797_906_775.0
+    mono = 1000.0
+    service.ingest_sensorlog_record(
+        sensorlog_record(uptime=200.0, logging_epoch=wall, sample=1),
+        received_wall_time=wall,
+        received_monotonic=mono,
+    )
+    first_epoch = service.latest_snapshot.continuity_id
+    changed = sensorlog_record(uptime=200.01, logging_epoch=wall + 0.01, sample=2)
+    changed["motionAttitudeReferenceFrame"] = "XTrueNorthZVertical"
+    service.ingest_sensorlog_record(
+        changed,
+        received_wall_time=wall + 0.01,
+        received_monotonic=mono + 0.01,
+    )
+    assert service.latest_snapshot.continuity_id == first_epoch + 1
+    assert len(service.orientation_history) == 1
     service.stop()
 
 
