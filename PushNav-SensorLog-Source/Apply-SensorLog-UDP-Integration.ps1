@@ -103,25 +103,43 @@ try {
     Write-Host ""
     Write-Host "Preflight: verifying local files against the uploaded baseline..." -ForegroundColor Cyan
     $mismatches = @()
-    foreach ($relative in $BaselineFiles) {
+    foreach ($relative in $PatchFiles) {
         $localPath = Join-Path $Root $relative
+        $stagedPath = Join-Path $stage $relative
+        $patchText = Normalize-Text ([System.IO.File]::ReadAllText($stagedPath))
+        $isBaselineFile = $BaselineFiles -contains $relative
+
         if (-not (Test-Path -LiteralPath $localPath -PathType Leaf)) {
-            $mismatches += "$relative (missing locally)"
+            if ($isBaselineFile) {
+                $mismatches += "$relative (missing locally)"
+            }
             continue
         }
-        $baselineUrl = "$RawBase/main/PushNav-SensorLog-Source/$relative"
-        $baseline = Normalize-Text (Get-RemoteText $baselineUrl)
+
         $local = Normalize-Text ([System.IO.File]::ReadAllText($localPath))
-        if ($local -cne $baseline) {
-            $mismatches += $relative
+        if ($local -ceq $patchText) {
+            # Already patched: safe to re-run and refresh the backup.
+            continue
+        }
+
+        if ($isBaselineFile) {
+            $baselineUrl = "$RawBase/main/PushNav-SensorLog-Source/$relative"
+            $baseline = Normalize-Text (Get-RemoteText $baselineUrl)
+            if ($local -cne $baseline) {
+                $mismatches += "$relative (matches neither baseline nor patch)"
+            }
+        } else {
+            # A new file may be absent or already identical, but never replace
+            # an unrelated file that happens to have the same destination.
+            $mismatches += "$relative (new file already exists with different content)"
         }
     }
     if ($mismatches.Count -gt 0) {
-        throw ("Preflight stopped without changing files. Local source differs from baseline: " +
+        throw ("Preflight stopped without changing files. Resolve these local source conflicts: " +
             ($mismatches -join "; ") +
             ". No source or config files were modified.")
     }
-    Write-Host "Baseline matches all $($BaselineFiles.Count) existing files." -ForegroundColor Green
+    Write-Host "Preflight passed: each existing file matches either the uploaded baseline or this patch." -ForegroundColor Green
 
     $stamp = Get-Date -Format "yyyyMMdd_HHmmss"
     $backupRoot = Join-Path (Split-Path -Parent $Root) "PushNav-SensorLog-Backups\$stamp"
