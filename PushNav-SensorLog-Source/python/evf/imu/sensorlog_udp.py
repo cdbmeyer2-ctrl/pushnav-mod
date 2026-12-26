@@ -172,6 +172,13 @@ class SensorLogUDPReceiver:
         if not 0 <= int(port) <= 65_535:
             raise ValueError("UDP port must be between 0 and 65535")
         self.service = service
+        # The existing WebSocket status payload reads IPhoneMotionService.status().
+        # Link this listener there so transport counters are visible without a
+        # separate UI or protocol path.
+        try:
+            service._sensorlog_udp_receiver = self
+        except Exception:
+            pass
         self.host = str(host)
         self.port = int(port)
         self.max_datagram_bytes = int(max_datagram_bytes)
