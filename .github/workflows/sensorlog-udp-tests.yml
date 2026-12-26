@@ -1,0 +1,40 @@
+name: SensorLog UDP integration tests
+
+on:
+  push:
+    branches: [sensorlog-udp-integration]
+    paths:
+      - "PushNav-SensorLog-Source/**"
+      - ".github/workflows/sensorlog-udp-tests.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "PushNav-SensorLog-Source/**"
+      - ".github/workflows/sensorlog-udp-tests.yml"
+
+jobs:
+  sensorlog-tests:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: PushNav-SensorLog-Source
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: PushNav-SensorLog-Source/pyproject.toml
+      - name: Install PushNav and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e .
+          python -m pip install pytest pytest-asyncio
+      - name: Compile Python modules
+        env:
+          PYTHONPATH: python
+        run: python -m compileall -q python/evf
+      - name: Run the complete uploaded SensorLog-source test set
+        env:
+          PYTHONPATH: python
+        run: python -m pytest -q tests
