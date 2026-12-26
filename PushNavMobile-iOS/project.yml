@@ -1,0 +1,25 @@
+name: PushNavMobile
+options:
+  bundleIdPrefix: com.pushnav
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  PushNavMobile:
+    type: application
+    platform: iOS
+    sources:
+      - path: PushNavMobile
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.pushnav.mobile
+        PRODUCT_NAME: PushNavMobile
+        INFOPLIST_FILE: PushNavMobile/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        IPHONEOS_DEPLOYMENT_TARGET: "16.0"
