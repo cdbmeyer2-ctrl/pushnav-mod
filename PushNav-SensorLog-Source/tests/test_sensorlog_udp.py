@@ -187,6 +187,30 @@ def test_sensorlog_gap_preserves_phone_frame_but_does_not_interpolate_missing_in
     service.stop()
 
 
+
+def test_sensorlog_out_of_order_record_is_dropped_without_rebooting_phone_frame(tmp_path):
+    service = IPhoneMotionService(tmp_path)
+    service.start()
+    wall = 1_797_906_775.0
+    mono = 950.0
+    service.ingest_sensorlog_record(
+        sensorlog_record(uptime=150.0, logging_epoch=wall, sample=1),
+        received_wall_time=wall,
+        received_monotonic=mono,
+    )
+    epoch = service.latest_snapshot.continuity_id
+
+    accepted = service.ingest_sensorlog_record(
+        sensorlog_record(uptime=149.99, logging_epoch=wall + 0.01, sample=2),
+        received_wall_time=wall + 0.01,
+        received_monotonic=mono + 0.01,
+    )
+
+    assert accepted == 0
+    assert service.latest_snapshot.continuity_id == epoch
+    assert service.status()["sensorlog_out_of_order_count"] == 1
+    service.stop()
+
 def test_sensorlog_device_reboot_starts_a_new_continuity_epoch(tmp_path):
     service = IPhoneMotionService(tmp_path)
     service.start()
