@@ -1,0 +1,57 @@
+name: Build PushNav Mobile iOS
+
+on:
+  push:
+    branches: [iphone-native-app]
+    paths:
+      - "PushNavMobile-iOS/**"
+      - ".github/workflows/pushnav-mobile-ios.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: PushNavMobile-iOS
+        run: xcodegen generate
+
+      - name: Build unsigned iOS app
+        working-directory: PushNavMobile-iOS
+        run: |
+          xcodebuild \
+            -project PushNavMobile.xcodeproj \
+            -scheme PushNavMobile \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+
+      - name: Package unsigned IPA
+        working-directory: PushNavMobile-iOS
+        run: |
+          APP="build/Build/Products/Release-iphoneos/PushNavMobile.app"
+          test -d "$APP"
+          mkdir -p ipa/Payload
+          cp -R "$APP" ipa/Payload/
+          cd ipa
+          /usr/bin/zip -qry ../PushNavMobile-unsigned.ipa Payload
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PushNavMobile-unsigned-IPA
+          path: PushNavMobile-iOS/PushNavMobile-unsigned.ipa
+          retention-days: 14
