@@ -230,6 +230,34 @@ def test_sensorlog_attitude_reference_frame_change_starts_a_new_epoch(tmp_path):
     service.stop()
 
 
+
+def test_sensorlog_udp_status_marks_stale_and_recovers_on_next_sample(tmp_path, monkeypatch):
+    service = IPhoneMotionService(tmp_path)
+    service.start()
+    wall = 1_797_906_775.0
+    mono = 1200.0
+    service.ingest_sensorlog_record(
+        sensorlog_record(uptime=75.0, logging_epoch=wall, sample=1),
+        received_wall_time=wall,
+        received_monotonic=mono,
+    )
+
+    monkeypatch.setattr("evf.imu.iphone_motion.time.monotonic", lambda: mono + 0.5)
+    stale = service.status()
+    assert stale["connected"] is False
+    assert stale["data_degraded"] is True
+    assert stale["degraded_reason"]
+
+    service.ingest_sensorlog_record(
+        sensorlog_record(uptime=75.5, logging_epoch=wall + 0.5, sample=2),
+        received_wall_time=wall + 0.5,
+        received_monotonic=mono + 0.5,
+    )
+    recovered = service.status()
+    assert recovered["connected"] is True
+    assert recovered["data_degraded"] is False
+    service.stop()
+
 def test_udp_receiver_reassembles_real_loopback_datagrams(tmp_path):
     service = IPhoneMotionService(tmp_path)
     service.start()
