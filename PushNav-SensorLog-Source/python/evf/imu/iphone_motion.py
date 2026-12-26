@@ -157,6 +157,9 @@ class IPhoneMotionService:
         self._timestamp_uncertainty_s: float | None = None
         self._sensorlog_uptime_offset_s: float | None = None
         self._sensorlog_last_uptime_s: float | None = None
+        self._sensorlog_reference_frame: str | None = None
+        self._sensorlog_gap_count = 0
+        self._sensorlog_last_gap_s: float | None = None
         self._sensorlog_records = 0
         self._sensorlog_udp_receiver = None
         # Four-timestamp NTP-style mapping: host_monotonic = phone_clock + offset.
@@ -643,6 +646,8 @@ class IPhoneMotionService:
             if has_precise_wall_time else mono - uptime_s
         )
 
+        reference_frame = record.get("motionAttitudeReferenceFrame")
+        reference_frame = str(reference_frame) if reference_frame not in (None, "") else None
         with self._lock:
             previous_uptime = self._sensorlog_last_uptime_s
             if previous_uptime is not None and uptime_s <= previous_uptime:
@@ -651,6 +656,19 @@ class IPhoneMotionService:
                 self._sensorlog_uptime_offset_s = None
                 self._history.clear()
                 self._last_event_time_us = None
+            if (
+                reference_frame is not None
+                and self._sensorlog_reference_frame is not None
+                and reference_frame != self._sensorlog_reference_frame
+            ):
+                # Core Motion changed its attitude reference frame. Unlike a
+                # network gap, this changes the quaternion basis and requires
+                # a new plate-solve anchor.
+                self._continuity_id += 1
+                self._history.clear()
+                self._last_event_time_us = None
+            if reference_frame is not None:
+                self._sensorlog_reference_frame = reference_frame
 
             if has_precise_wall_time:
                 if self._timestamp_source != "SensorLog loggingTime + motion uptime":
@@ -686,8 +704,12 @@ class IPhoneMotionService:
                     self._last_receive_monotonic = mono
                     self._transport = "SensorLog UDP"
                     return 0
-                if event_us - self._last_event_time_us > _MAX_GAP_US:
-                    self._continuity_id += 1
+                gap_us = event_us - self._last_event_time_us
+                if gap_us > _MAX_GAP_US:
+                    # A UDP outage does not, by itself, change the phone frame.
+                    # Keep the plate-solve anchor, but record degraded continuity.
+                    self._sensorlog_gap_count += 1
+                    self._sensorlog_last_gap_s = gap_us / 1_000_000.0
 
             numeric_values = {}
             for key, value in record.items():
@@ -727,6 +749,8 @@ class IPhoneMotionService:
             timestamp_source = self._timestamp_source
             timestamp_uncertainty = self._timestamp_uncertainty_s
             sensorlog_records = self._sensorlog_records
+            sensorlog_gap_count = self._sensorlog_gap_count
+            sensorlog_last_gap_s = self._sensorlog_last_gap_s
         rate = 0.0
         if len(records) >= 2:
             recent = [r for r in records if r.time_us >= records[-1].time_us - 5_000_000]
@@ -748,7 +772,9 @@ class IPhoneMotionService:
             event_status = "DELAYED"
         else:
             event_status = "CURRENT"
-        connected = receive_age is not None and receive_age <= 2.5
+        connection_timeout_s = 0.25 if transport == "SensorLog UDP" else 2.5
+        connected = receive_age is not None and receive_age <= connection_timeout_s
+        data_degraded = transport == "SensorLog UDP" and not connected
         qnorm = math.sqrt(sum(v*v for v in records[-1].quaternion)) if records else None
         udp_status = (
             self._sensorlog_udp_receiver.status()
@@ -760,6 +786,13 @@ class IPhoneMotionService:
             "timestamp_source": timestamp_source,
             "timestamp_uncertainty_s": timestamp_uncertainty,
             "sensorlog_records": sensorlog_records,
+            "sensorlog_gap_count": sensorlog_gap_count,
+            "sensorlog_last_gap_s": sensorlog_last_gap_s,
+            "data_degraded": data_degraded,
+            "degraded_reason": (
+                "SensorLog UDP samples are stale; last orientation is retained until data resumes."
+                if data_degraded else None
+            ),
             "sensorlog_udp": udp_status,
             "connected": connected,
             "sample_rate_hz": round(rate, 1),
