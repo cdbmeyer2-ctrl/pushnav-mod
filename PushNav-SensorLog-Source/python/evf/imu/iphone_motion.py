@@ -158,6 +158,7 @@ class IPhoneMotionService:
         self._sensorlog_uptime_offset_s: float | None = None
         self._sensorlog_last_uptime_s: float | None = None
         self._sensorlog_records = 0
+        self._sensorlog_udp_receiver = None
         # Four-timestamp NTP-style mapping: host_monotonic = phone_clock + offset.
         self._clock_samples = deque(maxlen=9)
 
@@ -372,6 +373,7 @@ class IPhoneMotionService:
         wall = time.time() if received_wall_time is None else float(received_wall_time)
         mono = time.monotonic() if received_monotonic is None else float(received_monotonic)
         self._transport = "Sensor Logger HTTP"
+        self._timestamp_source = "Sensor Logger Unix nanosecond event time"
         parsed = []
         for item in payload:
             if not isinstance(item, dict):
@@ -452,6 +454,7 @@ class IPhoneMotionService:
             raise ValueError("native samples must be an array of at most 2000 records")
         mono = time.monotonic() if received_monotonic is None else float(received_monotonic)
         self._transport = "PushNav Core Motion HTTP"
+        self._timestamp_source = "PushNav Core Motion uptime with four-timestamp sync"
         parsed = []
         for item in samples:
             if not isinstance(item, dict):
@@ -747,12 +750,17 @@ class IPhoneMotionService:
             event_status = "CURRENT"
         connected = receive_age is not None and receive_age <= 2.5
         qnorm = math.sqrt(sum(v*v for v in records[-1].quaternion)) if records else None
+        udp_status = (
+            self._sensorlog_udp_receiver.status()
+            if self._sensorlog_udp_receiver is not None else None
+        )
         return {
             "enabled": True,
             "transport": transport,
             "timestamp_source": timestamp_source,
             "timestamp_uncertainty_s": timestamp_uncertainty,
             "sensorlog_records": sensorlog_records,
+            "sensorlog_udp": udp_status,
             "connected": connected,
             "sample_rate_hz": round(rate, 1),
             "orientation_samples": len(records),
