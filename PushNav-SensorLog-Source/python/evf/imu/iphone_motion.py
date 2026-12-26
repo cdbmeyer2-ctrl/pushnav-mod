@@ -774,7 +774,9 @@ class IPhoneMotionService:
             event_status = "CURRENT"
         connection_timeout_s = 0.25 if transport == "SensorLog UDP" else 2.5
         connected = receive_age is not None and receive_age <= connection_timeout_s
-        data_degraded = transport == "SensorLog UDP" and not connected
+        data_degraded = transport == "SensorLog UDP" and (
+            not connected or data_age is None or data_age < -0.05 or data_age > 0.25
+        )
         qnorm = math.sqrt(sum(v*v for v in records[-1].quaternion)) if records else None
         udp_status = (
             self._sensorlog_udp_receiver.status()
