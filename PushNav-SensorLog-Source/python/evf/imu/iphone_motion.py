@@ -160,6 +160,7 @@ class IPhoneMotionService:
         self._sensorlog_reference_frame: str | None = None
         self._sensorlog_gap_count = 0
         self._sensorlog_last_gap_s: float | None = None
+        self._sensorlog_out_of_order_count = 0
         self._sensorlog_records = 0
         self._sensorlog_udp_receiver = None
         # Four-timestamp NTP-style mapping: host_monotonic = phone_clock + offset.
@@ -651,7 +652,13 @@ class IPhoneMotionService:
         with self._lock:
             previous_uptime = self._sensorlog_last_uptime_s
             if previous_uptime is not None and uptime_s <= previous_uptime:
-                # iPhone reboot or new logging session; do not bridge clock epochs.
+                backward_s = previous_uptime - uptime_s
+                if backward_s <= 2.0:
+                    # UDP delivery can reorder nearby records. Ignore the old
+                    # sample; do not mistake a small backwards step for reboot.
+                    self._sensorlog_out_of_order_count += 1
+                    return 0
+                # A large uptime reset indicates a device reboot/new session.
                 self._continuity_id += 1
                 self._sensorlog_uptime_offset_s = None
                 self._history.clear()
@@ -751,6 +758,7 @@ class IPhoneMotionService:
             sensorlog_records = self._sensorlog_records
             sensorlog_gap_count = self._sensorlog_gap_count
             sensorlog_last_gap_s = self._sensorlog_last_gap_s
+            sensorlog_out_of_order_count = self._sensorlog_out_of_order_count
         rate = 0.0
         if len(records) >= 2:
             recent = [r for r in records if r.time_us >= records[-1].time_us - 5_000_000]
@@ -790,6 +798,7 @@ class IPhoneMotionService:
             "sensorlog_records": sensorlog_records,
             "sensorlog_gap_count": sensorlog_gap_count,
             "sensorlog_last_gap_s": sensorlog_last_gap_s,
+            "sensorlog_out_of_order_count": sensorlog_out_of_order_count,
             "data_degraded": data_degraded,
             "degraded_reason": (
                 "SensorLog UDP samples are stale; last orientation is retained until data resumes."
