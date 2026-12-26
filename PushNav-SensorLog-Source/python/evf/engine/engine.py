@@ -1041,7 +1041,12 @@ class Engine:
                 if event_time is None:
                     event_time = snapshot.received_at_monotonic
                 sample_age = time.monotonic() - float(event_time)
-                if sample_age < -0.05 or sample_age > 3.0:
+                # UDP SensorLog is a live ~100 Hz stream, not a batched upload.
+                # Stop using its last orientation promptly after the stream goes
+                # stale; HTTP batch transports retain their wider receive window.
+                transport = getattr(service, "_transport", None)
+                maximum_sample_age = 0.25 if transport == "SensorLog UDP" else 3.0
+                if sample_age < -0.05 or sample_age > maximum_sample_age:
                     now_mono = time.monotonic()
                     if now_mono - last_timestamp_warning >= 2.0:
                         http_received = getattr(
@@ -1054,11 +1059,12 @@ class Engine:
                         logger.warning(
                             "Skipping iPhone orientation: event age is %.3f s "
                             "(HTTP batch receive age %s); required event-age range "
-                            "is -0.050 to 3.000 s. Event age combines phone clock "
+                            "is -0.050 to %.3f s. Event age combines phone clock "
                             "offset and upload/batching delay; it is not safe to "
                             "silently shift old samples to the present.",
                             sample_age,
                             f"{receive_age:.3f}s" if receive_age is not None else "unknown",
+                            maximum_sample_age,
                         )
                         last_timestamp_warning = now_mono
                     continue
@@ -1252,9 +1258,15 @@ class Engine:
             with self._plate_solve_anchor_lock:
                 self._plate_solve_anchor = None
             latest = service.latest_snapshot
-            apparent_lag = (
-                float(frame_timestamp) - float(latest.received_at_monotonic)
+            latest_event_time = (
+                getattr(latest, "event_time_monotonic", None)
                 if latest is not None else None
+            )
+            if latest_event_time is None and latest is not None:
+                latest_event_time = getattr(latest, "received_at_monotonic", None)
+            apparent_lag = (
+                float(frame_timestamp) - float(latest_event_time)
+                if latest_event_time is not None else None
             )
             logger.warning(
                 "Plate-solve IMU anchor unavailable: no phone orientation brackets camera frame; "
@@ -1551,6 +1563,11 @@ class Engine:
                 and snapshot_available
                 and anchor_available
             ),
+            # Flat compatibility fields are also consumed by the existing UI
+            # diagnostics and older automated checks.
+            "imu_tracking_active": tracking_active,
+            "imu_snapshot_available": snapshot_available,
+            "plate_solve_anchor_available": anchor_available,
             "diagnostics": {
                 "sensor_service_present": service is not None,
                 "sensor_mapping_verified": sensor_verified,
