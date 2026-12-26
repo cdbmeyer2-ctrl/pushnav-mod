@@ -1,10 +1,10 @@
-"""Sensor Logger HTTP bridge for iPhone Device Orientation data.
+"""iPhone motion ingestion for Sensor Logger HTTP and SensorLog UDP.
 
-Sensor Logger posts a flat ``payload`` list. Its event ``time`` values are
-Unix nanoseconds; they are mapped into the Windows host monotonic clock so
-camera-frame timestamps and phone samples can be interpolated in one domain.
-The bridge deliberately does not enable celestial propagation until an
-orientation transform has been verified from timestamp-matched plate solves.
+Sensor Logger HTTP batches use Unix-nanosecond event stamps. SensorLog UDP
+records use flat Core Motion fields, including motionTimestamp_sinceReboot
+and motionQuaternionW/X/Y/Z. Both are normalized into the host monotonic time
+domain for camera-frame interpolation. Celestial propagation still requires
+the existing plate-solve alignment.
 """
 from __future__ import annotations
 
@@ -13,6 +13,8 @@ from dataclasses import dataclass
 import hmac
 import json
 import math
+import re
+from datetime import datetime
 from pathlib import Path
 import secrets
 import threading
@@ -149,6 +151,13 @@ class IPhoneMotionService:
         self._first_euler = None
         self._running = False
         self._last_batch_records = 0
+        self._push_token = secrets.token_urlsafe(24)
+        self._transport = "waiting"
+        self._timestamp_source = "waiting"
+        self._timestamp_uncertainty_s: float | None = None
+        self._sensorlog_uptime_offset_s: float | None = None
+        self._sensorlog_last_uptime_s: float | None = None
+        self._sensorlog_records = 0
         # Four-timestamp NTP-style mapping: host_monotonic = phone_clock + offset.
         self._clock_samples = deque(maxlen=9)
 
@@ -158,6 +167,15 @@ class IPhoneMotionService:
 
     def stop(self) -> None:
         self._running = False
+
+    @property
+    def push_token(self) -> str:
+        """Random per-process token for clients that support authenticated push."""
+        return self._push_token
+
+    def authenticate(self, token: str | None) -> bool:
+        """Constant-time comparison for optional HTTP push authentication."""
+        return isinstance(token, str) and hmac.compare_digest(token, self._push_token)
 
     @property
     def sensor_mapping_verified(self) -> bool:
@@ -353,6 +371,7 @@ class IPhoneMotionService:
             raise ValueError("Sensor batch exceeds 20000 records")
         wall = time.time() if received_wall_time is None else float(received_wall_time)
         mono = time.monotonic() if received_monotonic is None else float(received_monotonic)
+        self._transport = "Sensor Logger HTTP"
         parsed = []
         for item in payload:
             if not isinstance(item, dict):
@@ -432,6 +451,7 @@ class IPhoneMotionService:
         if not isinstance(samples, list) or len(samples) > 2000:
             raise ValueError("native samples must be an array of at most 2000 records")
         mono = time.monotonic() if received_monotonic is None else float(received_monotonic)
+        self._transport = "PushNav Core Motion HTTP"
         parsed = []
         for item in samples:
             if not isinstance(item, dict):
@@ -473,6 +493,223 @@ class IPhoneMotionService:
             raise ValueError("No native orientation samples had a valid synchronized timestamp")
         return accepted
 
+
+    @staticmethod
+    def _parse_sensorlog_logging_time(value):
+        """Return (Unix epoch seconds, fractional precision digits)."""
+        if not isinstance(value, str):
+            return None, 0
+        text = value.strip()
+        if not text:
+            return None, 0
+        normalized = text.replace("Z", "+00:00")
+        parsed = None
+        try:
+            parsed = datetime.fromisoformat(normalized)
+        except ValueError:
+            formats = (
+                "%Y-%m-%d %H:%M:%S.%f",
+                "%Y-%m-%d %H:%M:%S",
+                "%m/%d/%Y %H:%M:%S.%f",
+                "%m/%d/%Y %H:%M:%S",
+                "%m/%d/%Y %I:%M:%S.%f %p",
+                "%m/%d/%Y %I:%M:%S %p",
+                "%d.%m.%Y %H:%M:%S.%f",
+                "%d.%m.%Y %H:%M:%S",
+            )
+            for fmt in formats:
+                try:
+                    parsed = datetime.strptime(text, fmt)
+                    break
+                except ValueError:
+                    continue
+        if parsed is None:
+            return None, 0
+        # SensorLog loggingTime is local wall time unless it includes a zone.
+        epoch = parsed.timestamp()
+        fraction = re.search(r"[.,](\d+)", text)
+        precision = len(fraction.group(1)) if fraction else 0
+        return epoch, precision
+
+    @staticmethod
+    def _sensorlog_number(record: dict, key: str, *, required: bool = True):
+        value = record.get(key)
+        if value is None or value == "":
+            if required:
+                raise ValueError(f"SensorLog record is missing {key}")
+            return None
+        try:
+            number = float(value)
+        except (TypeError, ValueError) as exc:
+            if required:
+                raise ValueError(f"SensorLog field {key} is not numeric") from exc
+            return None
+        if not math.isfinite(number):
+            if required:
+                raise ValueError(f"SensorLog field {key} is not finite")
+            return None
+        return number
+
+    def ingest_sensorlog_record(
+        self,
+        record: dict,
+        *,
+        received_wall_time: float | None = None,
+        received_monotonic: float | None = None,
+    ) -> int:
+        """Ingest one complete flat SensorLog UDP JSON record.
+
+        The iOS motionTimestamp_sinceReboot is the event clock. When loggingTime
+        contains sub-second precision, it maps the iPhone uptime clock into
+        Windows monotonic time. Otherwise the stream uses a minimum-delay
+        receive-time estimate and reports that the mapping is only estimated.
+        Missing samples are never filled from previous records.
+        """
+        if not self._running:
+            raise RuntimeError("iPhone motion receiver is not running")
+        if not isinstance(record, dict):
+            raise ValueError("SensorLog UDP record must be a JSON object")
+
+        wall = time.time() if received_wall_time is None else float(received_wall_time)
+        mono = time.monotonic() if received_monotonic is None else float(received_monotonic)
+        if not (math.isfinite(wall) and math.isfinite(mono)):
+            raise ValueError("SensorLog receive timestamps must be finite")
+
+        uptime_s = self._sensorlog_number(record, "motionTimestamp_sinceReboot")
+        if uptime_s <= 0:
+            raise ValueError("SensorLog motionTimestamp_sinceReboot must be positive")
+
+        # SensorLog documents X/Y/Z/W; PushNav stores scalar-first W/X/Y/Z.
+        q = _q_normalize(tuple(
+            self._sensorlog_number(record, key)
+            for key in (
+                "motionQuaternionW",
+                "motionQuaternionX",
+                "motionQuaternionY",
+                "motionQuaternionZ",
+            )
+        ))
+        euler = tuple(
+            self._sensorlog_number(record, key)
+            for key in ("motionRoll", "motionPitch", "motionYaw")
+        )
+
+        # Core Motion user acceleration is in G; fused rotation rate is rad/s.
+        accel_values = tuple(
+            self._sensorlog_number(record, key, required=False)
+            for key in (
+                "motionUserAccelerationX",
+                "motionUserAccelerationY",
+                "motionUserAccelerationZ",
+            )
+        )
+        if any(value is None for value in accel_values):
+            accel_values = tuple(
+                self._sensorlog_number(record, key, required=False) or 0.0
+                for key in (
+                    "accelerometerAccelerationX",
+                    "accelerometerAccelerationY",
+                    "accelerometerAccelerationZ",
+                )
+            )
+        gyro_rad_s = tuple(
+            self._sensorlog_number(record, key, required=False)
+            for key in (
+                "motionRotationRateX",
+                "motionRotationRateY",
+                "motionRotationRateZ",
+            )
+        )
+        if any(value is None for value in gyro_rad_s):
+            gyro_rad_s = tuple(
+                self._sensorlog_number(record, key, required=False) or 0.0
+                for key in ("gyroRotationX", "gyroRotationY", "gyroRotationZ")
+            )
+        gyro_dps = tuple(value * (180.0 / math.pi) for value in gyro_rad_s)
+        raw = IPhoneRawSample(
+            tuple(float(value or 0.0) for value in accel_values),
+            tuple(float(value or 0.0) for value in gyro_dps),
+        )
+
+        logging_epoch, precision = self._parse_sensorlog_logging_time(
+            record.get("loggingTime")
+        )
+        has_precise_wall_time = logging_epoch is not None and precision >= 2
+        candidate_offset = (
+            (mono - wall) + (logging_epoch - uptime_s)
+            if has_precise_wall_time else mono - uptime_s
+        )
+
+        with self._lock:
+            previous_uptime = self._sensorlog_last_uptime_s
+            if previous_uptime is not None and uptime_s <= previous_uptime:
+                # iPhone reboot or new logging session; do not bridge clock epochs.
+                self._continuity_id += 1
+                self._sensorlog_uptime_offset_s = None
+                self._history.clear()
+                self._last_event_time_us = None
+
+            if has_precise_wall_time:
+                if self._timestamp_source != "SensorLog loggingTime + motion uptime":
+                    self._sensorlog_uptime_offset_s = candidate_offset
+                elif self._sensorlog_uptime_offset_s is None:
+                    self._sensorlog_uptime_offset_s = candidate_offset
+                else:
+                    self._sensorlog_uptime_offset_s = min(
+                        self._sensorlog_uptime_offset_s, candidate_offset
+                    )
+                self._timestamp_source = "SensorLog loggingTime + motion uptime"
+                # Text precision only; one-way Wi-Fi delay and device clock
+                # synchronization remain independent sources of uncertainty.
+                self._timestamp_uncertainty_s = 0.5 * (10.0 ** -precision)
+            else:
+                if self._sensorlog_uptime_offset_s is None:
+                    self._sensorlog_uptime_offset_s = candidate_offset
+                elif not self._timestamp_source.startswith("SensorLog loggingTime"):
+                    self._sensorlog_uptime_offset_s = min(
+                        self._sensorlog_uptime_offset_s, candidate_offset
+                    )
+                if not self._timestamp_source.startswith("SensorLog loggingTime"):
+                    self._timestamp_source = (
+                        "SensorLog uptime anchored to minimum UDP receive delay (estimated)"
+                    )
+                    self._timestamp_uncertainty_s = None
+
+            event_us = int(round(
+                (uptime_s + float(self._sensorlog_uptime_offset_s)) * 1_000_000
+            ))
+            if self._last_event_time_us is not None:
+                if event_us <= self._last_event_time_us:
+                    self._last_receive_monotonic = mono
+                    self._transport = "SensorLog UDP"
+                    return 0
+                if event_us - self._last_event_time_us > _MAX_GAP_US:
+                    self._continuity_id += 1
+
+            numeric_values = {}
+            for key, value in record.items():
+                try:
+                    numeric = float(value)
+                except (TypeError, ValueError):
+                    continue
+                if math.isfinite(numeric):
+                    numeric_values[str(key)] = numeric
+
+            self._last_accel = raw.accel_g
+            self._last_gyro = raw.gyro_dps
+            self._latest_sensor_values = numeric_values
+            self._last_receive_monotonic = mono
+            self._last_event_time_us = event_us
+            self._sensorlog_last_uptime_s = uptime_s
+            self._sensorlog_records += 1
+            self._transport = "SensorLog UDP"
+            self._counts["sensorlog_udp"] += 1
+            self._history.append(_Record(
+                event_us, q, euler, raw, self._continuity_id, mono
+            ))
+            self._last_batch_records = 1
+        return 1
+
     def status(self):
         now = time.monotonic()
         with self._lock:
@@ -483,6 +720,10 @@ class IPhoneMotionService:
             latest_values = dict(self._latest_sensor_values)
             last_event = self._last_event_time_us
             epoch = self._continuity_id
+            transport = self._transport
+            timestamp_source = self._timestamp_source
+            timestamp_uncertainty = self._timestamp_uncertainty_s
+            sensorlog_records = self._sensorlog_records
         rate = 0.0
         if len(records) >= 2:
             recent = [r for r in records if r.time_us >= records[-1].time_us - 5_000_000]
@@ -508,6 +749,10 @@ class IPhoneMotionService:
         qnorm = math.sqrt(sum(v*v for v in records[-1].quaternion)) if records else None
         return {
             "enabled": True,
+            "transport": transport,
+            "timestamp_source": timestamp_source,
+            "timestamp_uncertainty_s": timestamp_uncertainty,
+            "sensorlog_records": sensorlog_records,
             "connected": connected,
             "sample_rate_hz": round(rate, 1),
             "orientation_samples": len(records),
@@ -529,7 +774,7 @@ class IPhoneMotionService:
             "continuity_id": epoch,
             "sensor_counts": counts,
             "latest_sensors": latest_values,
-            "clock_mapping": "iPhone Unix nanoseconds -> Windows monotonic",
+            "clock_mapping": timestamp_source,
             "push_path": "/i",
             "clock_sync": self.clock_status(),
             "clock_sync_ready": (
