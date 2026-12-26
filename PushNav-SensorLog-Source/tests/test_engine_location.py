@@ -44,6 +44,8 @@ def _make_engine(tmp_path):
 def test_startup_imu_uses_configured_serial_port(tmp_path, monkeypatch):
     eng = _make_engine(tmp_path)
     eng._config.imu_port = "COM7"
+    # This regression explicitly exercises the legacy serial source.
+    eng._config.set("imu", "source", "arduino")
 
     service = MagicMock()
     service_class = MagicMock(return_value=service)
@@ -225,50 +227,21 @@ def test_plate_solve_anchor_does_not_request_orientation_for_invalid_pointing(tm
     assert eng.plate_solve_anchor is None
 
 
-def test_plate_solve_anchor_uses_stationary_callback_device_time(tmp_path):
+def test_plate_solve_anchor_uses_phone_event_orientation_at_frame_timestamp(tmp_path):
     eng = _make_engine(tmp_path)
-    service = _anchor_test_service()
+    frame_time = time.monotonic() - 0.2
+    service = _anchor_test_service(orientation=(987654, (1.0, 0.0, 0.0, 0.0)))
     service.latest_snapshot = SimpleNamespace(continuity_id=7)
-    service.interpolated_quaternion.return_value = (
-        1.0, 0.0, 0.0, 0.0
-    )
     eng._imu_service = service
-    eng._imu_alignment_workflow = MagicMock()
     _prepare_anchor_test_engine(eng)
 
-    eng._imu_alignment_workflow._stationary_capture_evidence.return_value = {
-        "method": "stationary_imu_window",
-        "target_device_time_us": 987654,
-        "window_start_device_time_us": 900000,
-        "window_end_device_time_us": 1100000,
-        "continuity_id": 7,
-        "continuity_verified": True,
-        "window_coverage_verified": True,
-        "exposure_time_established": False,
-        "timestamp_quality": "callback",
-        "timestamp_source": "directshow_sample_callback_qpc",
-        "sample_count": 150,
-        "maximum_sample_gap_s": 0.010,
-        "maximum_orientation_excursion_deg": 0.10,
-        "window_duration_s": 1.50,
-    }
-
-    metadata = SimpleNamespace(
-        timestamp_quality="callback",
-        timestamp_source="directshow_sample_callback_qpc",
-        clock_sync_verified=True,
-        exposure_midpoint_verified=False,
-        evidence_origin="physical",
-        timing_uncertainty_s=None,
-    )
-
     eng._capture_plate_solve_anchor(
-        _anchor_test_pointing(), time.monotonic(), 77, metadata
+        _anchor_test_pointing(), frame_time, 77,
+        _anchor_test_frame_metadata(),
     )
 
-    service.orientation_at_host_time.assert_not_called()
-    service.interpolated_quaternion.assert_called_once_with(987654)
-    eng._imu_alignment_workflow._stationary_capture_evidence.assert_called_once()
+    service.orientation_at_host_time.assert_called_once_with(frame_time)
+    service.interpolated_quaternion.assert_not_called()
     anchor = eng.plate_solve_anchor
     assert anchor is not None
     assert anchor.frame_id == 77
@@ -276,28 +249,19 @@ def test_plate_solve_anchor_uses_stationary_callback_device_time(tmp_path):
     assert anchor.continuity_id == 7
 
 
-def test_plate_solve_anchor_rejects_unqualified_stationary_callback(tmp_path):
+def test_plate_solve_anchor_rejects_unverified_phone_mapping(tmp_path):
     eng = _make_engine(tmp_path)
     service = _anchor_test_service()
+    service.sensor_mapping_verified = False
     eng._imu_service = service
-    eng._imu_alignment_workflow = MagicMock()
-    eng._imu_alignment_workflow._stationary_capture_evidence.return_value = None
     _prepare_anchor_test_engine(eng)
 
-    from types import SimpleNamespace
-    metadata = SimpleNamespace(
-        timestamp_quality="callback",
-        timestamp_source="directshow_sample_callback_qpc",
-        clock_sync_verified=True,
-        exposure_midpoint_verified=False,
-        evidence_origin="physical",
-        timing_uncertainty_s=None,
-    )
-
     eng._capture_plate_solve_anchor(
-        _anchor_test_pointing(), time.monotonic(), 78, metadata
+        _anchor_test_pointing(), time.monotonic(), 78,
+        _anchor_test_frame_metadata(),
     )
 
+    service.orientation_at_host_time.assert_not_called()
     service.interpolated_quaternion.assert_not_called()
     assert eng.plate_solve_anchor is None
 
@@ -531,6 +495,9 @@ def _prepare_imu_worker_test(eng, sample_age=0.0):
         telescope_to_sky=_telescope_to_sky(0.0, 0.0),
     )
     eng._imu_service = MagicMock()
+    # This helper models the live UDP transport, for which a one-second-old
+    # orientation must be treated as stale rather than propagated.
+    eng._imu_service._transport = "SensorLog UDP"
     eng._imu_service.latest_snapshot = SimpleNamespace(
         quaternion=(2 ** -0.5, 0.0, 0.0, 2 ** -0.5),
         device_time_us=123456,
