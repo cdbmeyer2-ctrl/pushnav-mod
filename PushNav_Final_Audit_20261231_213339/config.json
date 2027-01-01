@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "solver": {
+    "min_matches": 3,
+    "max_prob": 0.2
+  },
+  "camera": {
+    "exposure": -1,
+    "gain": 64,
+    "extra_camera_ids": []
+  },
+  "calibration": {
+    "finder_rotation": 0.0,
+    "sync_d_body": [
+      -0.03161143798802178,
+      0.032206638245912106,
+      0.9989812057497509
+    ]
+  },
+  "logging": {
+    "verbose": false
+  },
+  "audio": {
+    "enabled": false
+  },
+  "led": {
+    "enabled": true
+  },
+  "lx200": {
+    "epoch": "jnow"
+  },
+  "webserver": {
+    "port": 8765
+  },
+  "imu": {
+    "port": "COM3",
+    "source": "sensorlog",
+    "sensorlog_udp_port": 8766
+  },
+  "location": {
+    "latitude": null,
+    "longitude": null
+  }
+}

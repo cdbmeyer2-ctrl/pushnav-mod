@@ -1,0 +1,4 @@
+"stage","duration_seconds","websocket_messages","anchor_true_messages","propagation_true_messages","connected_messages","degraded_messages","maximum_reported_gap_count","final_anchor","final_propagation","final_pointing"
+"01_INITIAL_NO_NEW_SOLVE","20","0","0","0","0","0","0",,,
+"02_AFTER_FIRST_PLATE_SOLVE_STATIONARY","60","0","0","0","0","0","0",,,
+"03_IMU_MOVEMENT_AND_HOLD","60","0","0","0","0","0","0",,,

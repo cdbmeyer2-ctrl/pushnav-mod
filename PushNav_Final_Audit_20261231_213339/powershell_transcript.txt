@@ -1,0 +1,693 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261231213339
+Username: LAPTOP-744PSJ07\18123
+RunAs User: LAPTOP-744PSJ07\18123
+Configuration Name: 
+Machine: LAPTOP-744PSJ07 (Microsoft Windows NT 10.0.26300.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+Process ID: 15768
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is C:\Users\18123\Desktop\PushNav_Final_Audit_20261231_213339\powershell_transcript.txt
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> Write-Host "`n=== PUSHNAV FINALIZATION AUDIT ===" -ForegroundColor Cyan
+
+=== PUSHNAV FINALIZATION AUDIT ===
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> Write-Host "Project: $root"
+Project: C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> Write-Host "Output:  $out"
+Output:  C:\Users\18123\Desktop\PushNav_Final_Audit_20261231_213339
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> if (!(Test-Path $root)) { throw "Project root not found: $root" }
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> if (!(Test-Path $py)) { throw "Project virtual-environment Python not found: $py" }
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> Set-Location $root
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> # ------------------------------------------------------------
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> # 1. MACHINE / PROJECT / PROCESS STATE
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> # ------------------------------------------------------------
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> Write-Host "`n=== 1. MACHINE AND PROJECT ===" -ForegroundColor Cyan
+
+=== 1. MACHINE AND PROJECT ===
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> Get-Date -Format o
+2026-12-31T21:33:39.7743594-05:00
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> & $py --version
+
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> git status --short 2>&1 | Out-File "$out\git_status.txt"
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> git diff --binary 2>&1 | Out-File "$out\git_diff.txt"
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> git log -1 --oneline 2>&1 | Out-File "$out\git_last_commit.txt"
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> Get-CimInstance Win32_Process |
+    Where-Object {
+        $_.CommandLine -match 'evf.main|pytest|vite'
+    } |
+    Select-Object ProcessId,Name,CommandLine |
+    Format-List |
+    Out-File "$out\relevant_processes.txt"
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> Write-Host "`n=== PORT 8765 / 8766 ===" -ForegroundColor Cyan
+
+=== PORT 8765 / 8766 ===
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> Get-NetTCPConnection -LocalPort 8765 -State Listen -ErrorAction SilentlyContinue |
+    Format-Table -AutoSize
+
+LocalAddress LocalPort RemoteAddress RemotePort State  AppliedSetting OwningProcess
+------------ --------- ------------- ---------- -----  -------------- -------------
+0.0.0.0      8765      0.0.0.0       0          Listen                13812
+
+
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> Get-NetUDPEndpoint -LocalPort 8766 -ErrorAction SilentlyContinue |
+    Format-Table -AutoSize
+
+LocalAddress LocalPort
+------------ ---------
+0.0.0.0      8766
+
+
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> # ------------------------------------------------------------
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> # 2. CONFIGURATION AND CALIBRATION SNAPSHOT
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> # ------------------------------------------------------------
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> Write-Host "`n=== 2. CONFIGURATION / CALIBRATION ===" -ForegroundColor Cyan
+
+=== 2. CONFIGURATION / CALIBRATION ===
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> $configDir = Join-Path $env:APPDATA "ElectronicViewFinder"
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> $imuDir = Join-Path $configDir "imu"
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> $filesToCopy = @(
+    (Join-Path $configDir "config.json"),
+    (Join-Path $imuDir "imu_calibration.json"),
+    (Join-Path $imuDir "iphone_alignment.json"),
+    (Join-Path $imuDir "sensor_alignment.json")
+)
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> foreach ($f in $filesToCopy) {
+    if (Test-Path $f) {
+        Copy-Item $f $out -Force
+        Write-Host "Captured: $f"
+    } else {
+        Write-Warning "Not found: $f"
+    }
+}
+Captured: C:\Users\18123\AppData\Roaming\ElectronicViewFinder\config.json
+Captured: C:\Users\18123\AppData\Roaming\ElectronicViewFinder\imu\imu_calibration.json
+Captured: C:\Users\18123\AppData\Roaming\ElectronicViewFinder\imu\iphone_alignment.json
+Captured: C:\Users\18123\AppData\Roaming\ElectronicViewFinder\imu\sensor_alignment.json
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> foreach ($name in @(
+    "imu_calibration.json",
+    "iphone_alignment.json",
+    "sensor_alignment.json"
+)) {
+    $f = Join-Path $imuDir $name
+
+    if (Test-Path $f) {
+        Write-Host "`n--- $name ---"
+
+        try {
+            $j = Get-Content $f -Raw | ConvertFrom-Json
+            $j | Format-List
+        } catch {
+            Write-Warning "Could not parse $name : $_"
+        }
+    }
+}
+
+--- imu_calibration.json ---
+
+
+gyro_bias_dps  : {-1.355648854961832, -0.01349618320610687, 0.20480916030534352}
+accel_mean_g   : {-0.908744140625, 0.118408203125, 0.3555947265625}
+gyro_noise_dps : {0.04232471643280852, 0.06844318230055038, 0.04698043834746635}
+sample_count   : 500
+
+
+
+
+--- iphone_alignment.json ---
+
+
+version                  : 1
+phone_from_telescope     : {-0.06599473099549877 -0.8719733199556704 0.4850847603938044, 0.9940335010240204
+                           -0.015140943514744742 0.10801921436212994, -0.08684523200936314 0.48931920166182624
+                           0.8677699145293479}
+camera_from_phone        : {0.9350166367139711 -0.049007513489425 -0.3512010146478477, -0.33732933006677734
+                           0.18242666716199735 -0.9235417880014232, 0.10932891723964605 0.9819973394718285
+                           0.1540402970831232}
+camera_from_telescope    : {-0.07992114802761349 -0.9864169410460332 0.1435068936160653, 0.28380537788315835
+                           -0.16052666641252494 -0.9453495104219806, 0.9555454555292205 -0.03482538998872108
+                           0.29277990817265365}
+quaternion_conjugate     : False
+camera_fit_rms_deg       : 0.504400851404831
+camera_fit_residuals_deg : {0.706381117670238, 0.26750334405937665, 0.4390083532345955}
+plate_solve_pair_count   : 3
+created_at_unix          : 1798686699.9414196
+method                   : automatic_timestamp_matched_plate_solve_pairs
+
+
+
+
+--- sensor_alignment.json ---
+
+
+description                      : Provisional commissioning configuration for the Obsidian Newtonian. Arduino and MPU
+                                   boards are on top of the tube; MPU component side faces sky; MPU header pins point
+                                   toward the front aperture, away from the primary mirror.
+telescope_frame                  : @{x=along tube toward front aperture; y=transverse axis completing a right-handed
+                                   frame; z=up toward sky when tube is horizontal}
+sensor_to_telescope              : {-0.9952686441 0.00347290265 -0.09709925348, -0.01066535678 -0.99722691924
+                                   0.07365271016, -0.09657420071 0.07433983116 0.99254572351}
+mapping_status                   : VERIFIED
+altitude_sign                    : 1
+azimuth_sign                     : 1
+notes                            : {The identity matrix remains a provisional placeholder; breakout X/Y axis signs are
+                                   not fully identified., Observed convention in the user's tests: raising the front
+                                   aperture produced positive pitch; counterclockwise azimuth rotation viewed from
+                                   above produced positive yaw., The output aliases pitch to relative altitude and yaw
+                                   to relative azimuth. These are relative changes from the stream startup reference,
+                                   not absolute telescope coordinates., The first valid accelerometer sample
+                                   establishes the startup tilt reference. Startup position need not be exactly
+                                   horizontal....}
+accel_kp_per_second              : 2.0
+min_accel_g                      : 0.85
+max_accel_g                      : 1.15
+sensor_fit_evidence              : @{evidence_origin=physical; calibration_method=four_physical_mount_motion_sweeps;
+                                   matrix=System.Object[]; rms_deg=0.662037; residuals_deg=System.Object[];
+                                   sweep_count=4; sample_count=6211; sweeps=System.Object[]}
+sensor_fit_evidence_status       : VERIFIED
+sensor_fit_restore_note          : Restored the previously completed physical four-sweep fit. Camera alignment remains
+                                   uncalibrated.
+camera_from_telescope            : {-0.07992114802761349 -0.9864169410460332 0.1435068936160653, 0.28380537788315835
+                                   -0.16052666641252494 -0.9453495104219806, 0.9555454555292205 -0.03482538998872108
+                                   0.29277990817265365}
+camera_from_telescope_status     : VERIFIED
+camera_timing_status             : STATIONARY_CAPTURE_ONLY
+camera_timing_evidence           : @{capture_mode=stationary_capture; pair_count=3; frame_ids=System.Object[];
+                                   timestamp_source=directshow_sample_callback_qpc; clock_sync_verified=True;
+                                   timing_uncertainty_s=; exposure_midpoint_verified=False;
+                                   exposure_time_established=False; evidence_origin=physical;
+                                   timestamp_quality=callback; stationary_window_evidence=System.Object[]}
+camera_timing_note               : Physical camera/telescope alignment fitted while the IMU remained stationary around
+                                   each callback. Actual exposure time is unknown; this evidence does not establish
+                                   exposure midpoint or enable celestial propagation.
+calibration_evidence             : @{sensor_to_telescope=System.Object[]; camera_from_telescope=System.Object[];
+                                   sensor_evidence=; camera_evidence=; camera_timing_evidence=;
+                                   calibration_method=physical_sweeps_and_stationary_camera_pairs_robust_v4;
+                                   created_at_unix=1796174633.9927003}
+stationary_bias_tracking_enabled : True
+
+
+
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> # ------------------------------------------------------------
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> # 3. PYTHON SYNTAX CHECK
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> # ------------------------------------------------------------
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> Write-Host "`n=== 3. PYTHON COMPILE CHECK ===" -ForegroundColor Cyan
+
+=== 3. PYTHON COMPILE CHECK ===
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> $compileCode = @'
+import pathlib, py_compile, sys
+
+root = pathlib.Path(sys.argv[1])
+skip = {".venv", ".git", "node_modules", "__pycache__", "build", "dist"}
+
+files = [
+    p for p in root.rglob("*.py")
+    if not any(part in skip for part in p.parts)
+]
+
+errors = []
+
+for p in files:
+    try:
+        py_compile.compile(str(p), doraise=True)
+    except Exception as e:
+        errors.append((str(p), repr(e)))
+
+print("Python files checked:", len(files))
+print("Compile errors:", len(errors))
+
+for p, e in errors:
+    print("ERROR:", p, e)
+
+sys.exit(1 if errors else 0)
+'@
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> $compileCode | Set-Content "$out\compile_check.py" -Encoding UTF8
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> & $py "$out\compile_check.py" $root 2>&1 |
+    Tee-Object "$out\python_compile.txt"
+Python files checked: 257
+Compile errors: 0
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> $compileExit = $LASTEXITCODE
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> Write-Host "Python compile exit code: $compileExit"
+Python compile exit code: 0
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> # ------------------------------------------------------------
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> # 4. FULL BACKEND TEST SUITE
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> # ------------------------------------------------------------
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> Write-Host "`n=== 4. FULL PYTHON TEST SUITE ===" -ForegroundColor Cyan
+
+=== 4. FULL PYTHON TEST SUITE ===
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> & $py -m pytest -q tests 2>&1 |
+    Tee-Object "$out\pytest_full.txt"
+python.exe : C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1\.venv\Lib\site-
+packages\pytest_asyncio\plugin.py:306: PytestDeprecationWarning: The configuration option
+"asyncio_default_fixture_loop_scope" is unset.
+At line:1 char:1
++ & $py -m pytest -q tests 2>&1 |
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (C:\Users\18123\...cope" is unset.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio
+will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope
+explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class",
+"module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+........................................................................ [ 11%]
+........................................................................ [ 23%]
+.......sssssss.......................................................... [ 35%]
+........................................................................ [ 46%]
+........................................................................ [ 58%]
+.....................................................s...ss............. [ 70%]
+........................................................................ [ 81%]
+...s.........ss.s....................................................... [ 93%]
+.......................................                                  [100%]
+601 passed, 14 skipped in 62.13s (0:01:02)
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> $pytestExit = $LASTEXITCODE
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> Write-Host "Pytest exit code: $pytestExit"
+Pytest exit code: 0
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> # ------------------------------------------------------------
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> # 5. FRONTEND TESTS / BUILD
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> # ------------------------------------------------------------
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> Write-Host "`n=== 5. FRONTEND CHECKS ===" -ForegroundColor Cyan
+
+=== 5. FRONTEND CHECKS ===
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> $package = Join-Path $root "web\package.json"
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> $npmTestExit = "NOT_RUN"
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> $npmBuildExit = "NOT_RUN"
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> if (Test-Path $package) {
+    $pkg = Get-Content $package -Raw | ConvertFrom-Json
+
+    $pkg.scripts | ConvertTo-Json -Depth 8 |
+        Set-Content "$out\frontend_scripts.json"
+
+    Push-Location (Split-Path $package -Parent)
+
+    try {
+        if ($pkg.scripts.test) {
+            npm test -- --run 2>&1 |
+                Tee-Object "$out\npm_test.txt"
+
+            $npmTestExit = $LASTEXITCODE
+        } else {
+            "No frontend test script defined." |
+                Set-Content "$out\npm_test.txt"
+        }
+
+        if ($pkg.scripts.build) {
+            npm run build 2>&1 |
+                Tee-Object "$out\npm_build.txt"
+
+            $npmBuildExit = $LASTEXITCODE
+        } else {
+            "No frontend build script defined." |
+                Set-Content "$out\npm_build.txt"
+        }
+    } finally {
+        Pop-Location
+    }
+} else {
+    "No web\package.json found." |
+        Set-Content "$out\frontend_check.txt"
+}
+npm : File C:\Program Files\nodejs\npm.ps1 cannot be loaded because running scripts is disabled on this system. For 
+more information, see about_Execution_Policies at https:/go.microsoft.com/fwlink/?LinkID=135170.
+At line:11 char:13
++             npm test -- --run 2>&1 |
++             ~~~
+    + CategoryInfo          : SecurityError: (:) [], PSSecurityException
+    + FullyQualifiedErrorId : UnauthorizedAccess
+npm : File C:\Program Files\nodejs\npm.ps1 cannot be loaded because running scripts is disabled on this system. For
+more information, see about_Execution_Policies at https:/go.microsoft.com/fwlink/?LinkID=135170.
+At line:11 char:13
++             npm test -- --run 2>&1 |
++             ~~~
+    + CategoryInfo          : SecurityError: (:) [], PSSecurityException
+    + FullyQualifiedErrorId : UnauthorizedAccess
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> Write-Host "Frontend test: $npmTestExit"
+Frontend test: NOT_RUN
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> Write-Host "Frontend build: $npmBuildExit"
+Frontend build: NOT_RUN
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> # ------------------------------------------------------------
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> # 6. CAPTURE RELEVANT SOURCE FOR PATCH REVIEW
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> # ------------------------------------------------------------
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> Write-Host "`n=== 6. SOURCE REVIEW SNAPSHOT ===" -ForegroundColor Cyan
+
+=== 6. SOURCE REVIEW SNAPSHOT ===
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> $sourceCandidates = @(
+    "python\evf\engine\engine.py",
+    "python\evf\engine\pointing.py",
+    "python\evf\webserver\server.py",
+    "python\evf\imu\iphone_motion.py",
+    "python\evf\imu\alignment_workflow.py",
+    "python\evf\imu\*.py",
+    "tests\*"
+)
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> foreach ($pattern in $sourceCandidates) {
+    $matches = Get-ChildItem (Join-Path $root $pattern) -File -ErrorAction SilentlyContinue
+
+    foreach ($m in $matches) {
+        $relative = $m.FullName.Substring($root.Length).TrimStart('\')
+        $dest = Join-Path $srcOut $relative
+
+        New-Item -ItemType Directory -Force -Path (Split-Path $dest) |
+            Out-Null
+
+        Copy-Item $m.FullName $dest -Force
+    }
+}
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> # ------------------------------------------------------------
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> # 7. LIVE WEBSOCKET FINALIZATION TEST
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> # ------------------------------------------------------------
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> Write-Host "`n=== 7. LIVE WEBSOCKET TEST ===" -ForegroundColor Cyan
+
+=== 7. LIVE WEBSOCKET TEST ===
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> $wsUrl = "ws://127.0.0.1:8765/ws"
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> $wsPath = Join-Path $out "live_telemetry.jsonl"
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> $stagePath = Join-Path $out "live_stage_summary.csv"
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> $ws = [System.Net.WebSockets.ClientWebSocket]::new()
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> $connectTimeout = [System.Threading.CancellationTokenSource]::new()
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> $connectTimeout.CancelAfter(10000)
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> try {
+    $ws.ConnectAsync(
+        [Uri]$wsUrl,
+        $connectTimeout.Token
+    ).GetAwaiter().GetResult()
+} catch {
+    Write-Warning "WebSocket connection failed: $_"
+}
+System.Threading.Tasks.VoidTaskResult
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> $connectTimeout.Dispose()
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> if ($ws.State -eq [System.Net.WebSockets.WebSocketState]::Open) {
+
+    $script:liveRows = [System.Collections.Generic.List[object]]::new()
+
+    function Capture-PushNavStage {
+        param(
+            [string]$Stage,
+            [int]$Seconds
+        )
+
+        Write-Host "`nCAPTURING: $Stage for $Seconds seconds" -ForegroundColor Yellow
+
+        $until = (Get-Date).AddSeconds($Seconds)
+        $count = 0
+        $anchorTrue = 0
+        $propagationTrue = 0
+        $connectedTrue = 0
+        $degradedTrue = 0
+        $gapMax = 0
+        $lastPayload = $null
+
+        while (
+            (Get-Date) -lt $until -and
+            $ws.State -eq [System.Net.WebSockets.WebSocketState]::Open
+        ) {
+            $buffer = New-Object byte[] 65536
+            $memory = [System.IO.MemoryStream]::new()
+            $cts = [System.Threading.CancellationTokenSource]::new()
+            $cts.CancelAfter(2500)
+
+            try {
+                do {
+                    $segment = [System.ArraySegment[byte]]::new($buffer)
+
+                    $result = $ws.ReceiveAsync($segment, $cts.Token).
+                        GetAwaiter().GetResult()
+
+                    if ($result.MessageType -eq
+                        [System.Net.WebSockets.WebSocketMessageType]::Close) {
+                        break
+                    }
+
+                    $memory.Write($buffer, 0, $result.Count)
+
+                } while (!$result.EndOfMessage)
+
+                if ($memory.Length -gt 0) {
+                    $raw = [Text.Encoding]::UTF8.GetString($memory.ToArray())
+
+                    try {
+                        $p = $raw | ConvertFrom-Json -ErrorAction Stop
+                        $lastPayload = $p
+                        $count++
+
+                        $alignment = $p.imu_alignment
+                        $motion = $p.iphone_motion
+
+                        if (!$motion) {
+                            $motion = $alignment.iphone_motion
+                        }
+
+                        $anchor = [bool]$alignment.plate_solve_anchor_available
+                        $prop = [bool]$alignment.celestial_propagation_enabled
+                        $connected = [bool]$motion.connected
+                        $degraded = [bool]$motion.data_degraded
+
+                        $gap = 0
+                        if ($null -ne $motion.sensorlog_gap_count) {
+                            $gap = [int]$motion.sensorlog_gap_count
+                        }
+
+                        if ($anchor) { $anchorTrue++ }
+                        if ($prop) { $propagationTrue++ }
+                        if ($connected) { $connectedTrue++ }
+                        if ($degraded) { $degradedTrue++ }
+                        if ($gap -gt $gapMax) { $gapMax = $gap }
+
+                        $record = [ordered]@{
+                            captured_at = (Get-Date).ToString("o")
+                            stage = $Stage
+                            pointing = $p.pointing
+                            imu = $p.imu
+                            imu_alignment = $p.imu_alignment
+                            iphone_motion = $p.iphone_motion
+                            iphone_event_age_s = $p.iphone_event_age_s
+                            iphone_http_receive_age_s = $p.iphone_http_receive_age_s
+                            nav = $p.nav
+                        }
+
+                        ($record | ConvertTo-Json -Depth 30 -Compress) |
+                            Add-Content -Path $wsPath -Encoding UTF8
+
+                    } catch {
+                        Add-Content "$out\live_parse_errors.txt" "$Stage : $_"
+                    }
+                }
+
+            } catch [System.OperationCanceledException] {
+                # Normal short receive timeout.
+
+            } catch {
+                Add-Content "$out\live_receive_errors.txt" "$Stage : $_"
+
+            } finally {
+                $memory.Dispose()
+                $cts.Dispose()
+            }
+        }
+
+        $row = [pscustomobject]@{
+            stage = $Stage
+            duration_seconds = $Seconds
+            websocket_messages = $count
+            anchor_true_messages = $anchorTrue
+            propagation_true_messages = $propagationTrue
+            connected_messages = $connectedTrue
+            degraded_messages = $degradedTrue
+            maximum_reported_gap_count = $gapMax
+
+            final_anchor = if ($lastPayload) {
+                $lastPayload.imu_alignment.plate_solve_anchor_available
+            } else { $null }
+
+            final_propagation = if ($lastPayload) {
+                $lastPayload.imu_alignment.celestial_propagation_enabled
+            } else { $null }
+
+            final_pointing = if ($lastPayload) {
+                $lastPayload.pointing
+            } else { $null }
+        }
+
+        $script:liveRows.Add($row)
+        $row | Format-List
+        $row | Export-Csv $stagePath -NoTypeInformation -Append
+    }
+
+    Write-Host "`nSTAGE 1 — INITIAL STATE" -ForegroundColor Cyan
+    Write-Host "Do not solve yet. Leave telescope stationary."
+    Read-Host "Press ENTER to capture initial state (20 seconds)"
+    Capture-PushNavStage "01_INITIAL_NO_NEW_SOLVE" 20
+
+    Write-Host "`nSTAGE 2 — FIRST PLATE SOLVE" -ForegroundColor Cyan
+    Write-Host "Uncover camera and perform ONE successful plate solve."
+    Read-Host "After the solve succeeds, press ENTER immediately"
+    Capture-PushNavStage "02_AFTER_FIRST_PLATE_SOLVE_STATIONARY" 60
+
+    Write-Host "`nSTAGE 3 — CONTROLLED MOVEMENT" -ForegroundColor Cyan
+    Write-Host "Keep camera covered. Move telescope smoothly, then hold still."
+    Read-Host "Press ENTER when ready to begin movement capture"
+    Capture-PushNavStage "03_IMU_MOVEMENT_AND_HOLD" 60
+
+    Write-Host "`nSTAGE 4 — SECOND PLATE SOLVE" -ForegroundColor Cyan
+    Write-Host "Uncover camera and perform a second successful plate solve."
+    Read-Host "After the second solve succeeds, press ENTER immediately"
+    Capture-PushNavStage "04_AFTER_SECOND_PLATE_SOLVE" 60
+
+    Write-Host "`nLIVE TEST SUMMARY" -ForegroundColor Green
+
+    $script:liveRows | Format-Table -AutoSize
+
+    $script:liveRows | ConvertTo-Json -Depth 20 |
+        Set-Content "$out\live_stage_summary.json" -Encoding UTF8
+
+    try {
+        $ws.CloseAsync(
+            [System.Net.WebSockets.WebSocketCloseStatus]::NormalClosure,
+            "Audit complete",
+            [System.Threading.CancellationToken]::None
+        ).GetAwaiter().GetResult()
+    } catch {
+        Write-Warning "WebSocket close: $_"
+        $ws.Dispose()
+    }
+
+} else {
+    Write-Warning "No live WebSocket capture was performed."
+    $ws.Dispose()
+}
+
+STAGE 1 — INITIAL STATE
+Do not solve yet. Leave telescope stationary.
+
+
+CAPTURING: 01_INITIAL_NO_NEW_SOLVE for 20 seconds
+
+
+stage                      : 01_INITIAL_NO_NEW_SOLVE
+duration_seconds           : 20
+websocket_messages         : 0
+anchor_true_messages       : 0
+propagation_true_messages  : 0
+connected_messages         : 0
+degraded_messages          : 0
+maximum_reported_gap_count : 0
+final_anchor               :
+final_propagation          :
+final_pointing             :
+
+
+
+
+STAGE 2 — FIRST PLATE SOLVE
+Uncover camera and perform ONE successful plate solve.
+
+
+CAPTURING: 02_AFTER_FIRST_PLATE_SOLVE_STATIONARY for 60 seconds
+
+
+stage                      : 02_AFTER_FIRST_PLATE_SOLVE_STATIONARY
+duration_seconds           : 60
+websocket_messages         : 0
+anchor_true_messages       : 0
+propagation_true_messages  : 0
+connected_messages         : 0
+degraded_messages          : 0
+maximum_reported_gap_count : 0
+final_anchor               :
+final_propagation          :
+final_pointing             :
+
+
+
+
+STAGE 3 — CONTROLLED MOVEMENT
+Keep camera covered. Move telescope smoothly, then hold still.
+
+
+CAPTURING: 03_IMU_MOVEMENT_AND_HOLD for 60 seconds
+
+
+stage                      : 03_IMU_MOVEMENT_AND_HOLD
+duration_seconds           : 60
+websocket_messages         : 0
+anchor_true_messages       : 0
+propagation_true_messages  : 0
+connected_messages         : 0
+degraded_messages          : 0
+maximum_reported_gap_count : 0
+final_anchor               :
+final_propagation          :
+final_pointing             :
+
+
+
+
+STAGE 4 — SECOND PLATE SOLVE
+Uncover camera and perform a second successful plate solve.
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> TerminatingError(): "The pipeline has been stopped."
+>> TerminatingError(): "The pipeline has been stopped."
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> # ------------------------------------------------------------
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> # 8. FINAL AUDIT RESULT
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> # ------------------------------------------------------------
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> Write-Host "`n=== 8. TEST EXIT CODES ===" -ForegroundColor Cyan
+
+=== 8. TEST EXIT CODES ===
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> $result = [ordered]@{
+    created = (Get-Date).ToString("o")
+    project_root = $root
+    python_compile_exit = $compileExit
+    pytest_exit = $pytestExit
+    frontend_test_exit = $npmTestExit
+    frontend_build_exit = $npmBuildExit
+    output_folder = $out
+    live_websocket_file = $wsPath
+    live_stage_summary = $stagePath
+}
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> $result | ConvertTo-Json -Depth 10 |
+    Set-Content "$out\audit_result.json" -Encoding UTF8
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> $result | Format-List
+
+
+Name  : created
+Value : 2026-12-31T21:36:55.2492584-05:00
+
+Name  : project_root
+Value : C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1
+
+Name  : python_compile_exit
+Value : 0
+
+Name  : pytest_exit
+Value : 0
+
+Name  : frontend_test_exit
+Value : NOT_RUN
+
+Name  : frontend_build_exit
+Value : NOT_RUN
+
+Name  : output_folder
+Value : C:\Users\18123\Desktop\PushNav_Final_Audit_20261231_213339
+
+Name  : live_websocket_file
+Value : C:\Users\18123\Desktop\PushNav_Final_Audit_20261231_213339\live_telemetry.jsonl
+
+Name  : live_stage_summary
+Value : C:\Users\18123\Desktop\PushNav_Final_Audit_20261231_213339\live_stage_summary.csv
+
+
+
+PS C:\Users\18123\Downloads\pushnav-4f563af0\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1> Stop-Transcript
+**********************
+Windows PowerShell transcript end
+End time: 20261231213655
+**********************

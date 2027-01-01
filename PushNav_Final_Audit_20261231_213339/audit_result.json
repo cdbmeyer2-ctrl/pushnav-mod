@@ -1,0 +1,11 @@
+﻿{
+    "created":  "2026-12-31T21:36:55.2492584-05:00",
+    "project_root":  "C:\\Users\\18123\\Downloads\\pushnav-4f563af0\\pushnav-4f563af0eccf452fbdb629eef4442edcba1440c1",
+    "python_compile_exit":  0,
+    "pytest_exit":  0,
+    "frontend_test_exit":  "NOT_RUN",
+    "frontend_build_exit":  "NOT_RUN",
+    "output_folder":  "C:\\Users\\18123\\Desktop\\PushNav_Final_Audit_20261231_213339",
+    "live_websocket_file":  "C:\\Users\\18123\\Desktop\\PushNav_Final_Audit_20261231_213339\\live_telemetry.jsonl",
+    "live_stage_summary":  "C:\\Users\\18123\\Desktop\\PushNav_Final_Audit_20261231_213339\\live_stage_summary.csv"
+}
